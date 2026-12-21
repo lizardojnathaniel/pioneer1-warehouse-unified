@@ -327,14 +327,14 @@ function storeWarehouse(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch
 function enterOffline(){
  const r=localWarehouse(ORK),y=localWarehouse(OYK);if(!r&&!y){alert("Import a Rig Site or Drilling Yard Excel workbook first.");return}
  if(!offlineMode){onlineRigSnapshot=rigItems;onlineYardSnapshot=yardItems}
- offlineMode=true;rigItems=r||[];yardItems=y||[];warehouse="all";activeItem=null;
+ offlineMode=true;rigItems=r||[];yardItems=y||[];warehouse="all";activeItem=null;$("signout").hidden=true;
  $("warehouse").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.wh==="all"));
  $("addItemBtn").hidden=true;$("itemActions").hidden=true;$("offlineViewBtn").hidden=true;$("exitOfflineBtn").hidden=false;
  $("importRigExcel").hidden=true;$("importYardExcel").hidden=true;$("yardNotice").hidden=true;$("login").hidden=true;$("detailModal").classList.remove("open");
  populateCategories();render();setStatus("Offline · View-only · Saved on this device","bad");
 }
 function leaveOffline(){
- if(!offlineMode)return;offlineMode=false;rigItems=onlineRigSnapshot||[];yardItems=onlineYardSnapshot||[];
+ if(!offlineMode)return;offlineMode=false;rigItems=onlineRigSnapshot||[];yardItems=onlineYardSnapshot||[];$("signout").hidden=!auth.currentUser;
  onlineRigSnapshot=null;onlineYardSnapshot=null;$("addItemBtn").hidden=false;$("itemActions").hidden=false;
  $("offlineViewBtn").hidden=false;$("exitOfflineBtn").hidden=true;$("importRigExcel").hidden=false;$("importYardExcel").hidden=false;
  $("yardNotice").hidden=warehouse==="rig";populateCategories();render();setStatus(auth.currentUser?"Reconnecting to shared inventory…":"Signed out");
@@ -388,6 +388,7 @@ $("exportExcel").onclick=()=>{const a=warehouse==="yard"?yardItems:warehouse==="
 const baseOpenDetail=openDetail;
 openDetail=function(g){
  baseOpenDetail(g);const old=activeRigRecord(),tx=old&&Array.isArray(old.tx)?old.tx:[];
+ if(old){const extra=[["Section",old.sub||""],["Third-level section",old.sub2||""],["Barcode",old.bc||""]];extra.forEach(([k,v])=>{const d=document.createElement("div");d.className="detail";d.innerHTML="<small>"+esc(k)+"</small><strong>"+esc(v||"—")+"</strong>";$("detailGrid").appendChild(d)})}
  $("itemActions").hidden=offlineMode||!old;
  $("transactionHistory").innerHTML=tx.length?tx.map((t,n)=>'<div class="detail" style="margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+esc(t.type==="IN"?"Stock IN":"Stock OUT")+' · '+esc(t.q)+' '+esc(first(old,["unit","uom"])||"pcs")+'</strong><span class="sub">'+esc(t.d||"No date")+'</span></div><div class="sub">'+esc(t.w||"No name")+(t.n?" · "+esc(t.n):"")+'</div>'+(offlineMode?"":'<div class="actionbar" style="margin:8px 0"><button type="button" data-tx-edit="'+n+'">Edit transaction</button><button type="button" class="danger" data-tx-delete="'+n+'">Delete transaction</button></div>')+'</div>').join(""):'<div class="no-photos">No transaction history recorded.</div>';
 };
