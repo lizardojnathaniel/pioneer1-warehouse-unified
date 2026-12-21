@@ -23,7 +23,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 .login{position:fixed;inset:0;z-index:5;background:linear-gradient(135deg,#0c1e33,#183f66);display:grid;place-items:center;padding:20px}.login[hidden]{display:none}.loginbox{width:min(390px,100%);background:#fff;border-radius:18px;padding:27px;box-shadow:0 20px 70px #0005}.loginbox .mark{background:var(--navy);margin-bottom:16px}.loginbox h2{margin:0;color:var(--navy);font-size:22px}.loginbox p{color:var(--muted);margin:6px 0 20px}.loginbox label{display:block;font-size:12px;font-weight:700;color:#52667c;margin:12px 0 5px}.loginbox input{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px}.primary{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:11px 16px;font-weight:750}.loginbox .primary{width:100%;margin-top:17px}.error{color:var(--red);font-size:12px;min-height:18px;margin-top:8px}
 .modal{position:fixed;inset:0;z-index:4;background:#0b1c2dcc;display:none;place-items:center;padding:16px}.modal.open{display:grid}.dialog{width:min(650px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 18px 60px #0004}.dialoghead{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.dialoghead h2{margin:0;font-size:18px;color:var(--navy)}.close{border:0;background:#edf2f7;border-radius:8px;width:32px;height:32px;font-size:19px}.dialogbody{padding:18px 20px}.detailgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.detail{background:#f6f8fa;border-radius:9px;padding:11px}.detail small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase}.detail strong{display:block;margin-top:4px;overflow-wrap:anywhere}.breakdown{margin-top:18px}.breakdown h3{font-size:13px;color:var(--navy)}.foot{margin-top:22px;color:#8190a0;font-size:11px;text-align:center}
 @media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hide-mobile{display:none}table{min-width:650px}.tablewrap{overflow-x:auto}.toolbar{align-items:stretch}.warehouse{width:100%;justify-content:space-between}.warehouse button{flex:1;padding:9px 5px}.search{min-width:100%}.detailgrid{grid-template-columns:1fr 1fr}}
-</style>
+ .subtabs{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.subtabs.nested{margin:7px 0 4px 14px}.subtab{border:1px solid #cbd6e3;background:#fff;color:#263d58;border-radius:18px;padding:7px 12px;font-size:12px;cursor:pointer}.subtab.selected{background:#102f55;color:#fff;border-color:#102f55}.subtab small{opacity:.8;margin-left:3px}.detail-photos{margin:4px 0 16px}.photo-strip{display:flex;gap:10px;overflow-x:auto;padding:3px 1px 8px}.photo-strip img{width:150px;height:115px;object-fit:cover;border-radius:10px;border:1px solid #d6e0eb}.no-photos{color:#65758a;font-size:13px;padding:10px 0}</style>
 </head>
 <body>
 <header class="top"><div class="brand"><div class="mark">N</div><div><h1>Pioneer 1 Warehouse</h1><p>UNIFIED INVENTORY</p></div></div><div class="status" id="status"><span class="dot"></span><span id="statusText">Connecting</span></div><button id="signout" class="primary" hidden>Sign out</button></header>
@@ -31,7 +31,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
  <div class="toolbar">
   <div class="warehouse" id="warehouse"><button class="active" data-wh="all">All Warehouses</button><button data-wh="rig">Rig Site</button><button data-wh="yard">Drilling Yard</button></div>
   <div class="search"><input id="search" type="search" placeholder="Search item, part number, JDE number, brand…"></div>
-  <select id="category"><option value="">All categories</option></select>
+  <select id="category"><option value="">All categories</option></select><div id="subTabs" class="subtabs"></div><div id="sub2Tabs" class="subtabs nested"></div>
  </div>
  <section class="stats">
   <div class="stat"><small>Unique items</small><strong id="sItems">—</strong></div>
@@ -46,7 +46,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
  <div class="foot">Pioneer 1 Warehouse · Together we keep operations moving</div>
 </main>
 <section class="login" id="login"><div class="loginbox"><div class="mark">N</div><h2>Welcome back</h2><p>Sign in using your existing Rig Site Inventory administrator account.</p><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Administrator email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button class="primary" id="loginBtn">Sign in</button><div class="error" id="loginError"></div></div></section>
-<section class="modal" id="detailModal"><div class="dialog"><div class="dialoghead"><div><h2 id="detailName">Item details</h2><span class="sub" id="detailCategory"></span></div><button class="close" id="closeDetail" aria-label="Close">×</button></div><div class="dialogbody"><div class="detailgrid" id="detailGrid"></div><div class="breakdown"><h3>Warehouse stock breakdown</h3><div id="detailStock"></div></div><div class="foot">Stock is currently read-only while the original Rig Site Inventory remains active.</div></div></div></section>
+<section class="modal" id="detailModal"><div class="dialog"><div class="dialoghead"><div><h2 id="detailName">Item details</h2><span class="sub" id="detailCategory"></span></div><button class="close" id="closeDetail" aria-label="Close">×</button></div><div class="dialogbody"><div id="detailPhotos" class="detail-photos"></div><div class="detailgrid" id="detailGrid"></div><div class="breakdown"><h3>Warehouse stock breakdown</h3><div id="detailStock"></div></div><div class="foot">Stock is currently read-only while the original Rig Site Inventory remains active.</div></div></div></section>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 const firebaseConfig={apiKey:"AIzaSyABXdoD33cyOcN7hJw-7laDmy4TcFmDrys",authDomain:"rig-site-inventory.firebaseapp.com",projectId:"rig-site-inventory",storageBucket:"rig-site-inventory.firebasestorage.app",messagingSenderId:"332112336603",appId:"1:332112336603:web:b81269348618c3ec129efe"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-let unsubscribe=null,configUnsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null;
+let unsubscribe=null,configUnsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null,activeSub="ALL",activeSub2="ALL";
 const categoryNames=["Accumulator","Drawworks","Mud Pump","Mud System","BOP","SCR","Top Drive & ST80","Lift","Handling Tools & Rotating","Generator","Electrical","Consumables"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -76,9 +76,30 @@ function mergeWarehouseItems(){
 }
 function setStatus(text,state=""){ $("statusText").textContent=text;$("status").className="status "+state}
 function populateCategories(){const values=[...new Set(rigItems.map(category).filter(Boolean))].sort();const current=$("category").value;$("category").innerHTML='<option value="">All categories</option>'+values.map(v=>'<option>'+esc(v)+'</option>').join("");$("category").value=values.includes(current)?current:""}
+function assignments(i){const a=[];const add=(c,s="",s2="")=>{if(Number.isInteger(Number(c)))a.push({cat:Number(c),sub:String(s||""),sub2:String(s2||"")})};add(i.cat,i.sub,i.sub2);if(Array.isArray(i.assignments))i.assignments.forEach(x=>{if(x&&typeof x==="object")add(x.cat,x.sub,x.sub2)});return a}
+function renderSubtabs(){
+ const catName=$("category").value,catIndex=categoryNames.indexOf(catName);
+ if(!catName||catIndex<0){$("subTabs").innerHTML="";$("sub2Tabs").innerHTML="";activeSub="ALL";activeSub2="ALL";return}
+ const relevant=rigItems.filter(i=>assignments(i).some(a=>a.cat===catIndex));
+ const sections=[...new Set(relevant.flatMap(i=>assignments(i).filter(a=>a.cat===catIndex&&a.sub).map(a=>a.sub)))].sort((a,b)=>a.localeCompare(b));
+ const countFor=(sub)=>relevant.filter(i=>assignments(i).some(a=>a.cat===catIndex&&(sub==="NONE"?!a.sub:a.sub===sub))).length;
+ const buttons=[["ALL","All"],...sections.map(x=>[x,x])];
+ if(countFor("NONE"))buttons.push(["NONE","Others"]);
+ if(!buttons.some(x=>x[0]===activeSub))activeSub="ALL";
+ $("subTabs").innerHTML=buttons.map(([v,n])=>'<button type="button" class="subtab '+(v===activeSub?'selected':'')+'" data-sub="'+esc(v)+'">'+esc(n)+' <small>'+countFor(v)+'</small></button>').join("");
+ const children=activeSub==="ALL"||activeSub==="NONE"?[]:[...new Set(relevant.flatMap(i=>assignments(i).filter(a=>a.cat===catIndex&&a.sub===activeSub&&a.sub2).map(a=>a.sub2)))].sort((a,b)=>a.localeCompare(b));
+ if(!children.length){$("sub2Tabs").innerHTML="";activeSub2="ALL";return}
+ const childCounts=children.map(x=>[x,relevant.filter(i=>assignments(i).some(a=>a.cat===catIndex&&a.sub===activeSub&&a.sub2===x)).length]);
+ const noChild=relevant.filter(i=>assignments(i).some(a=>a.cat===catIndex&&a.sub===activeSub&&!a.sub2)).length;
+ const nested=[["ALL","All sub-tabs",relevant.filter(i=>assignments(i).some(a=>a.cat===catIndex&&a.sub===activeSub)).length],...childCounts];
+ if(noChild)nested.push(["NONE","Others",noChild]);
+ if(!nested.some(x=>x[0]===activeSub2))activeSub2="ALL";
+ $("sub2Tabs").innerHTML=nested.map(([v,n,c])=>'<button type="button" class="subtab '+(v===activeSub2?'selected':'')+'" data-sub2="'+esc(v)+'">'+esc(n)+' <small>'+c+'</small></button>').join("");
+}
 function render(){
- const all=mergeWarehouseItems(),q=key($("search").value),cat=$("category").value;
- let list=all.filter(g=>{const i=g.sample,hay=[itemName(i),partNo(i),jdeNo(i),brand(i),category(i)].map(key).join(" ");return(!q||hay.includes(q))&&(!cat||category(i)===cat)});
+ const all=mergeWarehouseItems(),q=key($("search").value),cat=$("category").value,catIndex=categoryNames.indexOf(cat);
+ renderSubtabs();
+ let list=all.filter(g=>{const i=g.sample,hay=[itemName(i),partNo(i),jdeNo(i),brand(i),category(i)].map(key).join(" ");const aa=assignments(i);const matchCat=!cat||aa.some(a=>a.cat===catIndex)||category(i)===cat;const matchSub=!cat||activeSub==="ALL"||(activeSub==="NONE"?aa.some(a=>a.cat===catIndex&&!a.sub):aa.some(a=>a.cat===catIndex&&a.sub===activeSub));const matchSub2=!cat||activeSub2==="ALL"||(activeSub2==="NONE"?aa.some(a=>a.cat===catIndex&&a.sub===activeSub&&!a.sub2):aa.some(a=>a.cat===catIndex&&a.sub===activeSub&&a.sub2===activeSub2));return(!q||hay.includes(q))&&matchCat&&matchSub&&matchSub2});
  if(warehouse==="rig")list=list.filter(g=>g.rigQty!==0);
  if(warehouse==="yard")list=list.filter(g=>g.yardQty!==0);
  $("sItems").textContent=all.length.toLocaleString();$("sRig").textContent=all.reduce((n,g)=>n+g.rigQty,0).toLocaleString();$("sYard").textContent=all.reduce((n,g)=>n+g.yardQty,0).toLocaleString();$("sTotal").textContent=all.reduce((n,g)=>n+g.rigQty+g.yardQty,0).toLocaleString();
@@ -87,9 +108,9 @@ function render(){
  $("tableTitle").textContent=warehouse==="all"?"All warehouse items":warehouse==="rig"?"Rig Site items":"Drilling Yard items";
  document.querySelectorAll("#rows tr").forEach(tr=>tr.addEventListener("click",()=>openDetail(all.find(g=>g.key===tr.dataset.key))));
 }
-function openDetail(g){if(!g)return;activeItem=g;const i=g.sample;$("detailName").textContent=itemName(i);$("detailCategory").textContent=category(i)||"Uncategorized";const fields=[["Part number",partNo(i)],["JDE number",jdeNo(i)],["Brand",brand(i)],["Unit",first(i,["unit","uom"])],["Location",first(i,["location","loc"])],["Remarks",first(i,["remarks","remark","notes"])]];$("detailGrid").innerHTML=fields.map(([k,v])=>'<div class="detail"><small>'+esc(k)+'</small><strong>'+esc(v||"—")+'</strong></div>').join("");$("detailStock").innerHTML='<div class="detailgrid"><div class="detail"><small>Rig Site quantity</small><strong>'+g.rigQty+'</strong></div><div class="detail"><small>Drilling Yard quantity</small><strong>'+(g.yard.length?g.yardQty:"Not connected")+'</strong></div></div>';$("detailModal").classList.add("open")}
+function openDetail(g){if(!g)return;activeItem=g;const i=g.sample;$("detailName").textContent=itemName(i);$("detailCategory").textContent=category(i)||"Uncategorized";const fields=[["Part number",partNo(i)],["JDE number",jdeNo(i)],["Brand",brand(i)],["Unit",first(i,["unit","uom"])],["Location",first(i,["location","loc"])],["Remarks",first(i,["remarks","remark","notes"])]];const photos=Array.isArray(i.images)?i.images.filter(p=>p&&typeof p.url==="string"&&/^https:\/\/res\.cloudinary\.com\/dg0tuchb\//.test(p.url)):[];$("detailPhotos").innerHTML=photos.length?'<div class="photo-strip">' + photos.map((p,n)=>'<a href="'+esc(p.url)+'" target="_blank" rel="noopener"><img src="'+esc(p.url)+'" alt="'+esc(itemName(i))+' photo '+(n+1)+'" loading="lazy"></a>').join("")+'</div>':'<div class="no-photos">No photos saved for this item.</div>';$("detailGrid").innerHTML=fields.map(([k,v])=>'<div class="detail"><small>'+esc(k)+'</small><strong>'+esc(v||"—")+'</strong></div>').join("");$("detailStock").innerHTML='<div class="detailgrid"><div class="detail"><small>Rig Site quantity</small><strong>'+g.rigQty+'</strong></div><div class="detail"><small>Drilling Yard quantity</small><strong>'+(g.yard.length?g.yardQty:"Not connected")+'</strong></div></div>';$("detailModal").classList.add("open")}
 $("closeDetail").onclick=()=>$("detailModal").classList.remove("open");$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))$("detailModal").classList.remove("open")});
-$("search").addEventListener("input",render);$("category").addEventListener("change",render);
+$("search").addEventListener("input",render);$("category").addEventListener("change",()=>{activeSub="ALL";activeSub2="ALL";render()});$("subTabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;activeSub=b.dataset.sub;activeSub2="ALL";render()});$("sub2Tabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub2]");if(!b)return;activeSub2=b.dataset.sub2;render()});$("category").addEventListener("change",render);
 $("warehouse").addEventListener("click",e=>{const b=e.target.closest("button[data-wh]");if(!b)return;warehouse=b.dataset.wh;document.querySelectorAll("#warehouse button").forEach(x=>x.classList.toggle("active",x===b));$("yardNotice").hidden=warehouse==="rig";render()});
 $("loginBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;$("loginError").textContent="";if(!email||!password){$("loginError").textContent="Enter your email and password.";return}try{await auth.signInWithEmailAndPassword(email,password)}catch(e){$("loginError").textContent=e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"?"Email or password is incorrect.":"Sign-in failed: "+e.message}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});$("signout").onclick=()=>auth.signOut();
