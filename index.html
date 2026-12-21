@@ -56,7 +56,7 @@ const firebaseConfig={apiKey:"AIzaSyABXdoD33cyOcN7hJw-7laDmy4TcFmDrys",authDomai
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let unsubscribe=null,configUnsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null,activeSub="ALL",activeSub2="ALL";
-const categoryNames=["Accumulator","Drawworks","Mud Pump","Mud System","BOP","SCR","Top Drive & ST80","Lift","Handling Tools & Rotating","Generator","Electrical","Consumables"];
+const categoryNames=["Accumulator","Drawworks","Mud Pump","Mud System","BOP","SCR","Top Drive & ST80","Lift","Handling Tools & Rotating","Generator","Electrical","Consumables"]; const defaultSubtabs={9:["MTU ENGINE","TDS HPU","CAT 3512","150 KVA","ATLAS COPCO"]};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const first=(o,keys)=>{for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=="")return v}return ""};
@@ -81,7 +81,7 @@ function renderSubtabs(){
  const catName=$("category").value,catIndex=categoryNames.indexOf(catName);
  if(!catName||catIndex<0){$("subTabs").innerHTML="";$("sub2Tabs").innerHTML="";activeSub="ALL";activeSub2="ALL";return}
  const relevant=rigItems.filter(i=>assignments(i).some(a=>a.cat===catIndex));
- const sections=[...new Set(relevant.flatMap(i=>assignments(i).filter(a=>a.cat===catIndex&&a.sub).map(a=>a.sub)))].sort((a,b)=>a.localeCompare(b));
+ const sections=[...new Set([...(defaultSubtabs[catIndex]||[]),...relevant.flatMap(i=>assignments(i).filter(a=>a.cat===catIndex&&a.sub).map(a=>a.sub))])].sort((a,b)=>a.localeCompare(b));
  const countFor=(sub)=>relevant.filter(i=>assignments(i).some(a=>a.cat===catIndex&&(sub==="NONE"?!a.sub:a.sub===sub))).length;
  const buttons=[["ALL","All"],...sections.map(x=>[x,x])];
  if(countFor("NONE"))buttons.push(["NONE","Others"]);
