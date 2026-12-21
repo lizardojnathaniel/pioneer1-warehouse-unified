@@ -217,7 +217,7 @@ $("photoViewer").addEventListener("touchend",e=>{if(photoTouchStart===null)retur
 document.addEventListener("keydown",e=>{if(!$("photoViewer").classList.contains("open"))return;if(e.key==="Escape")closePhotoViewer();if(e.key==="ArrowLeft")movePhoto(-1);if(e.key==="ArrowRight")movePhoto(1)});
 $("closeDetail").onclick=()=>$("detailModal").classList.remove("open");$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal"))$("detailModal").classList.remove("open")});
 $("search").addEventListener("input",render);$("category").addEventListener("change",()=>{activeSub="ALL";activeSub2="ALL";render()});$("subTabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub]");if(!b)return;activeSub=b.dataset.sub;activeSub2="ALL";render()});$("sub2Tabs").addEventListener("click",e=>{const b=e.target.closest("[data-sub2]");if(!b)return;activeSub2=b.dataset.sub2;render()});$("category").addEventListener("change",render);
-$("warehouse").addEventListener("click",e=>{const b=e.target.closest("button[data-wh]");if(!b)return;warehouse=b.dataset.wh;document.querySelectorAll("#warehouse button").forEach(x=>x.classList.toggle("active",x===b));$("yardNotice").hidden=warehouse==="rig";render()});
+$("warehouse").addEventListener("click",e=>{const b=e.target.closest("button[data-wh]");if(!b)return;warehouse=b.dataset.wh;document.querySelectorAll("#warehouse button").forEach(x=>x.classList.toggle("active",x===b));$("yardNotice").hidden=offlineMode||warehouse==="rig";render()});
 $("loginBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;$("loginError").textContent="";if(!email||!password){$("loginError").textContent="Enter your email and password.";return}try{await auth.signInWithEmailAndPassword(email,password)}catch(e){$("loginError").textContent=e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"?"Email or password is incorrect.":"Sign-in failed: "+e.message}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});$("signout").onclick=()=>auth.signOut();
 auth.onAuthStateChanged(user=>{if(!user){if(unsubscribe)unsubscribe();if(configUnsubscribe)configUnsubscribe();$("login").hidden=false;$("signout").hidden=true;setStatus("Signed out");return}$("login").hidden=true;$("signout").hidden=false;setStatus("Connecting to Rig Site…");if(configUnsubscribe)configUnsubscribe();configUnsubscribe=db.collection("meta").doc("config").onSnapshot(d=>{const cfg=d.data();if(cfg&&Array.isArray(cfg.cats)&&cfg.cats.length){categoryNames.splice(0,categoryNames.length,...cfg.cats.map(String));populateCategories();render()}},()=>{});if(unsubscribe)unsubscribe();unsubscribe=db.collection("items").onSnapshot(snap=>{rigItems=snap.docs.map(d=>({...d.data(),id:d.id}));populateCategories();render();setStatus("Connected · Rig Site live","ok")},err=>{setStatus("Firestore access error","bad");$("rows").innerHTML='<tr><td colspan="6" class="empty">Unable to read Rig Site data. Check the existing Firestore rules and account permissions. ('+esc(err.code||err.message)+')</td></tr>'})});
@@ -316,7 +316,8 @@ async function readWorkbook(buf){
   catch(err){
     if(await needX()){try{const wb=XLSX.read(buf,{type:"array"}),o={};wb.SheetNames.forEach(n=>{o[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:""})});return o}catch(e2){}}
     throw new Error("Could not read this file. Save it as an .xlsx file and try again. Old .xls files need an internet connection.");
-
+  }
+}
 
 /* Local warehouse snapshots and transaction maintenance */
 let offlineMode=false,onlineRigSnapshot=null,onlineYardSnapshot=null;
@@ -329,7 +330,7 @@ function enterOffline(){
  offlineMode=true;rigItems=r||[];yardItems=y||[];warehouse="all";activeItem=null;
  $("warehouse").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b.dataset.wh==="all"));
  $("addItemBtn").hidden=true;$("itemActions").hidden=true;$("offlineViewBtn").hidden=true;$("exitOfflineBtn").hidden=false;
- $("importRigExcel").hidden=true;$("importYardExcel").hidden=true;$("yardNotice").hidden=true;$("login").hidden=true;
+ $("importRigExcel").hidden=true;$("importYardExcel").hidden=true;$("yardNotice").hidden=true;$("login").hidden=true;$("detailModal").classList.remove("open");
  populateCategories();render();setStatus("Offline · View-only · Saved on this device","bad");
 }
 function leaveOffline(){
@@ -350,7 +351,7 @@ function parseUnifiedWorkbook(sheets,source){
   const name=String(rv(r,["Item","Item Name","Description"])).trim();if(!name)return;
   const cat=catOf(rv(r,["END USE","Tab","Category","Main Category"]));if(cat<0){errors.push("Items row "+(n+2)+" has no category");return}
   const pn=String(rv(r,["Part No.","Part No","Part Number","PN"])).trim();
-  if(items.some(x=>pn&&nh(x.pn)===nh(pn))){errors.push("Possible duplicate part number: "+pn);return}
+  if(items.some(x=>pn&&nh(x.pn)===nh(pn)))errors.push("Possible duplicate part number to review: "+pn+" (kept as a separate item)")
   items.push({id:makeId(),cat,name,brand:String(rv(r,["Brand","Manufacturer"])).trim(),jde:String(rv(r,["JDE No.","JDE Number","JDE"])).trim(),pn,loc:String(rv(r,["Location","Storage Location"])).trim(),unit:String(rv(r,["Unit","UOM"])).trim()||"pcs",bc:String(rv(r,["Barcode","BC"])).trim(),sub:String(rv(r,["Section","Subcategory"])).trim(),sub2:String(rv(r,["Subsection","Third Level"])).trim(),remarks:String(rv(r,["Remarks","Notes"])).trim(),tx:[]});
  });
  let txCount=0;
@@ -382,7 +383,7 @@ function exportUnifiedExcel(items,file){
  const blob=new Blob([makeXlsx([["Items",I,[22,20,36,22,14,20,22,12,16],"items"],["Transactions",T,[22,20,36,20,14,14,10,12,22,36],"transactions"]])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
  const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
-$("exportExcel").onclick=()=>{const a=warehouse==="yard"?yardItems:warehouse==="rig"?rigItems:[...rigItems,...yardItems];if(!a.length){alert("No items to export in this view.");return}exportUnifiedExcel(a,"Pioneer-1-"+(warehouse==="yard"?"Drilling-Yard":warehouse==="rig"?"Rig-Site":"All-Warehouses")+"-Inventory.xlsx")};
+$("exportExcel").onclick=()=>{const a=warehouse==="yard"?yardItems:warehouse==="rig"?rigItems:[...rigItems,...yardItems];if(warehouse==="all"){let done=0;if(rigItems.length){exportUnifiedExcel(rigItems,"Pioneer-1-Rig-Site-Inventory.xlsx");done++}if(yardItems.length){setTimeout(()=>exportUnifiedExcel(yardItems,"Pioneer-1-Drilling-Yard-Inventory.xlsx"),500);done++}if(!done)alert("No items to export in this view.");return}if(!a.length){alert("No items to export in this view.");return}exportUnifiedExcel(a,"Pioneer-1-"+(warehouse==="yard"?"Drilling-Yard":"Rig-Site")+"-Inventory.xlsx")};
 /* Editable history in online manager mode; imported offline copies are read-only. */
 const baseOpenDetail=openDetail;
 openDetail=function(g){
@@ -397,7 +398,7 @@ $("transactionHistory").addEventListener("click",e=>{
  if(eb){
   const body='<div class="formgrid">'+selectField("Transaction type","type",[{value:"IN",label:"Stock IN"},{value:"OUT",label:"Stock OUT"}],tx.type)+field("Quantity","qty",tx.q,"number")+field("Date","date",tx.d||"","date")+field("Received / issued by","who",tx.w||"")+textareaField("Remarks","note",tx.n||"")+'</div>';
   showEditor("Edit transaction","Edit the quantity, direction, date, person, or remarks.",body,'<button type="button" class="btnquiet" id="formCancel">Cancel</button><button type="submit" class="formprimary">Save transaction</button>',async fd=>{
-   const q=Number(fd.get("qty")),type=String(fd.get("type")),d=String(fd.get("date")||"");if(!Number.isSafeInteger(q)||q<=0||!["IN","OUT"].includes(type)||!/^\\d{4}-\\d{2}-\\d{2}$/.test(d)){alert("Enter a valid transaction type, positive whole quantity, and date.");return}
+   const q=Number(fd.get("qty")),type=String(fd.get("type")),d=String(fd.get("date")||"");if(!Number.isSafeInteger(q)||q<=0||!["IN","OUT"].includes(type)||!/^\d{4}-\d{2}-\d{2}$/.test(d)){alert("Enter a valid transaction type, positive whole quantity, and date.");return}
    const changed={...old,tx:old.tx.map((t,n)=>n===idx?{...t,type,q,d,w:String(fd.get("who")||"").trim(),n:String(fd.get("note")||"").trim()}:t)};
    if(balance(changed)<0){alert("This edit would make the item's balance negative.");return}await refresh(changed)
   });$("formCancel").onclick=closeEditor;
