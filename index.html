@@ -55,7 +55,8 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 const firebaseConfig={apiKey:"AIzaSyABXdoD33cyOcN7hJw-7laDmy4TcFmDrys",authDomain:"rig-site-inventory.firebaseapp.com",projectId:"rig-site-inventory",storageBucket:"rig-site-inventory.firebasestorage.app",messagingSenderId:"332112336603",appId:"1:332112336603:web:b81269348618c3ec129efe"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-let unsubscribe=null,configUnsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null;\nconst categoryNames=["Accumulator","Drawworks","Mud Pump","Mud System","BOP","SCR","Top Drive & ST80","Lift","Handling Tools & Rotating","Generator","Electrical","Consumables"];
+let unsubscribe=null,configUnsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null;
+const categoryNames=["Accumulator","Drawworks","Mud Pump","Mud System","BOP","SCR","Top Drive & ST80","Lift","Handling Tools & Rotating","Generator","Electrical","Consumables"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const first=(o,keys)=>{for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=="")return v}return ""};
@@ -63,7 +64,7 @@ const itemName=i=>String(first(i,["name","itemName","description","item"])||"Unn
 const partNo=i=>String(first(i,["part","partNo","partNumber","pn","part_number"]));
 const jdeNo=i=>String(first(i,["jde","jdeNumber","jdeNo","jde_number"]));
 const brand=i=>String(first(i,["brand","manufacturer"]));
-const category=i=>{const raw=first(i,["catName","category","cat","endUse"]);if(raw===""||raw===null||raw===undefined)return "";if((typeof raw==="number"||/^\\d+$/.test(String(raw).trim()))&&Number.isInteger(Number(raw))){return categoryNames[Number(raw)]||("Unknown category ("+raw+")")}return String(raw)};
+const category=i=>{const raw=first(i,["catName","category","cat","endUse"]);if(raw===""||raw===null||raw===undefined)return "";if((typeof raw==="number"||/^\d+$/.test(String(raw).trim()))&&Number.isInteger(Number(raw))){return categoryNames[Number(raw)]||("Unknown category ("+raw+")")}return String(raw)};
 const balance=i=>Array.isArray(i.tx)?i.tx.reduce((n,t)=>n+(String(t.type).toUpperCase()==="IN"?Number(t.q)||0:-(Number(t.q)||0)),0):Number(i.quantity??i.qty??0)||0;
 const key=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 function matchKey(i){const p=key(partNo(i)),j=key(jdeNo(i)),n=key(itemName(i));return p?"P:"+p:j?"J:"+j:"N:"+n}
