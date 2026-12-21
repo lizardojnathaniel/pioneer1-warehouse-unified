@@ -52,7 +52,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
 <script>
 "use strict";
-const firebaseConfig={apiKey:"AIzaSyABXdoD33cyOCN7hJw-7laDmy4TcFmDrys",authDomain:"rig-site-inventory.firebaseapp.com",projectId:"rig-site-inventory",storageBucket:"rig-site-inventory.firebasestorage.app",messagingSenderId:"332112336603",appId:"1:332112336603:web:b81269348618c3ec129efe"};
+const firebaseConfig={apiKey:"AIzaSyABXdoD33cyOcN7hJw-7laDmy4TcFmDrys",authDomain:"rig-site-inventory.firebaseapp.com",projectId:"rig-site-inventory",storageBucket:"rig-site-inventory.firebasestorage.app",messagingSenderId:"332112336603",appId:"1:332112336603:web:b81269348618c3ec129efe"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
 let unsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null;
