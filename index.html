@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:11px;text
 const firebaseConfig={apiKey:"AIzaSyABXdoD33cyOcN7hJw-7laDmy4TcFmDrys",authDomain:"rig-site-inventory.firebaseapp.com",projectId:"rig-site-inventory",storageBucket:"rig-site-inventory.firebasestorage.app",messagingSenderId:"332112336603",appId:"1:332112336603:web:b81269348618c3ec129efe"};
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore();
-let unsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null;
+let unsubscribe=null,configUnsubscribe=null,rigItems=[],yardItems=[],warehouse="all",activeItem=null;\nconst categoryNames=["Accumulator","Drawworks","Mud Pump","Mud System","BOP","SCR","Top Drive & ST80","Lift","Handling Tools & Rotating","Generator","Electrical","Consumables"];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const first=(o,keys)=>{for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=="")return v}return ""};
@@ -63,7 +63,7 @@ const itemName=i=>String(first(i,["name","itemName","description","item"])||"Unn
 const partNo=i=>String(first(i,["part","partNo","partNumber","pn","part_number"]));
 const jdeNo=i=>String(first(i,["jde","jdeNumber","jdeNo","jde_number"]));
 const brand=i=>String(first(i,["brand","manufacturer"]));
-const category=i=>String(first(i,["catName","category","cat","endUse"]));
+const category=i=>{const raw=first(i,["catName","category","cat","endUse"]);if(raw===""||raw===null||raw===undefined)return "";if((typeof raw==="number"||/^\\d+$/.test(String(raw).trim()))&&Number.isInteger(Number(raw))){return categoryNames[Number(raw)]||("Unknown category ("+raw+")")}return String(raw)};
 const balance=i=>Array.isArray(i.tx)?i.tx.reduce((n,t)=>n+(String(t.type).toUpperCase()==="IN"?Number(t.q)||0:-(Number(t.q)||0)),0):Number(i.quantity??i.qty??0)||0;
 const key=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 function matchKey(i){const p=key(partNo(i)),j=key(jdeNo(i)),n=key(itemName(i));return p?"P:"+p:j?"J:"+j:"N:"+n}
@@ -92,6 +92,6 @@ $("search").addEventListener("input",render);$("category").addEventListener("cha
 $("warehouse").addEventListener("click",e=>{const b=e.target.closest("button[data-wh]");if(!b)return;warehouse=b.dataset.wh;document.querySelectorAll("#warehouse button").forEach(x=>x.classList.toggle("active",x===b));$("yardNotice").hidden=warehouse==="rig";render()});
 $("loginBtn").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;$("loginError").textContent="";if(!email||!password){$("loginError").textContent="Enter your email and password.";return}try{await auth.signInWithEmailAndPassword(email,password)}catch(e){$("loginError").textContent=e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"?"Email or password is incorrect.":"Sign-in failed: "+e.message}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});$("signout").onclick=()=>auth.signOut();
-auth.onAuthStateChanged(user=>{if(!user){if(unsubscribe)unsubscribe();$("login").hidden=false;$("signout").hidden=true;setStatus("Signed out");return}$("login").hidden=true;$("signout").hidden=false;setStatus("Connecting to Rig Site…");if(unsubscribe)unsubscribe();unsubscribe=db.collection("items").onSnapshot(snap=>{rigItems=snap.docs.map(d=>({...d.data(),id:d.id}));populateCategories();render();setStatus("Connected · Rig Site live","ok")},err=>{setStatus("Firestore access error","bad");$("rows").innerHTML='<tr><td colspan="6" class="empty">Unable to read Rig Site data. Check the existing Firestore rules and account permissions. ('+esc(err.code||err.message)+')</td></tr>'})});
+auth.onAuthStateChanged(user=>{if(!user){if(unsubscribe)unsubscribe();if(configUnsubscribe)configUnsubscribe();$("login").hidden=false;$("signout").hidden=true;setStatus("Signed out");return}$("login").hidden=true;$("signout").hidden=false;setStatus("Connecting to Rig Site…");if(configUnsubscribe)configUnsubscribe();configUnsubscribe=db.collection("meta").doc("config").onSnapshot(d=>{const cfg=d.data();if(cfg&&Array.isArray(cfg.cats)&&cfg.cats.length){categoryNames.splice(0,categoryNames.length,...cfg.cats.map(String));populateCategories();render()}},()=>{});if(unsubscribe)unsubscribe();unsubscribe=db.collection("items").onSnapshot(snap=>{rigItems=snap.docs.map(d=>({...d.data(),id:d.id}));populateCategories();render();setStatus("Connected · Rig Site live","ok")},err=>{setStatus("Firestore access error","bad");$("rows").innerHTML='<tr><td colspan="6" class="empty">Unable to read Rig Site data. Check the existing Firestore rules and account permissions. ('+esc(err.code||err.message)+')</td></tr>'})});
 </script>
 </body></html>
