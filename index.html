@@ -249,7 +249,7 @@ async function saveRigRecord(item,message){
   return true;
  }catch(e){
   setStatus(e.code==="permission-denied"?"Save blocked by Firestore permissions":"Save failed · "+(e.code||"error"),"bad");
-  alert(e.code==="permission-denied"?"Firestore denied this change. The item may have saved in your warehouse, but the shared details could not be synchronized. Publish the updated Firestore rules from the repository first.":"Could not save this change: "+(e.message||e.code));
+  alert(e.code==="permission-denied"?"Firestore denied the update to the matching warehouse record. Your own warehouse change may already have saved, but the shared JDE/catalog details did not synchronize. Please report this error so the active account and deployed rules can be checked.":"Could not save this change: "+(e.message||e.code));
   return false;
  }
 }
