@@ -191,6 +191,26 @@ input,select,textarea{font-size:16px}
 }
 @media(max-width:420px){.unified-login-brand{min-height:360px;padding-left:16px;padding-right:16px}.unified-login-card{padding:23px 18px}.unified-login-card input{min-height:50px}}
 
+
+.detail-head-actions{display:flex;align-items:center;gap:8px}.history-subheading{margin:16px 0 8px;color:var(--navy);font-size:14px}.detail-history-table{width:100%;min-width:680px;border-collapse:collapse}.detail-history-table th,.detail-history-table td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:12px;vertical-align:top}.detail-history-table th{background:#f3f6fa;color:#42566d;font-size:10px;text-transform:uppercase;letter-spacing:.04em}.detail-history-table button{padding:6px 8px;font-size:11px}
+@media print{
+ body *{visibility:hidden!important}
+ #detailModal.open,#detailModal.open *{visibility:visible!important}
+ #detailModal.open{position:static!important;display:block!important;inset:auto!important;background:#fff!important;padding:0!important;overflow:visible!important}
+ #detailModal.open .dialog{width:100%!important;max-width:none!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;border-radius:0!important}
+ #detailModal.open .dialoghead{border-bottom:1px solid #777!important;padding:0 0 8px!important}
+ #detailModal.open .dialogbody{overflow:visible!important;padding:10px 0!important}
+ #detailModal.open .no-print,#detailModal.open .close,#detailModal.open #itemActions{display:none!important}
+ #detailModal.open .scroll{overflow:visible!important}
+ #detailModal.open .detail-history-table{min-width:0!important;width:100%!important}
+ #detailModal.open .detail-history-table th,#detailModal.open .detail-history-table td{font-size:8pt!important;padding:5px!important;color:#000!important}
+ #detailModal.open .detail{break-inside:avoid}
+ #reportPanel,#reportPanel *{visibility:visible!important}
+ #reportPanel{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:10mm!important;border:0!important;box-shadow:none!important}
+ #reportPanel .report-filters,#reportPanel .report-actions,#reportPanel .report-close{display:none!important}
+ #reportPanel .report-table{min-width:0!important;width:100%!important}
+ #reportPanel .report-table th,#reportPanel .report-table td{font-size:8pt!important;padding:5px!important;color:#000!important}
+}
 </style>
 </head>
 <body>
@@ -249,7 +269,7 @@ input,select,textarea{font-size:16px}
 
  <footer class="unified-login-footer"><span>Powered by <b>JNL</b></span><strong>Together, We Keep Operations Moving</strong></footer>
 </section>
-<section class="photo-viewer" id="photoViewer" aria-hidden="true"><button type="button" class="viewer-close" id="viewerClose">×</button><button type="button" class="viewer-nav prev" id="viewerPrev">‹</button><img id="viewerImage" alt="Enlarged item photo"><button type="button" class="viewer-nav next" id="viewerNext">›</button><div class="viewer-count" id="viewerCount"></div></section><section class="modal" id="detailModal"><div class="dialog"><div class="dialoghead"><div><h2 id="detailName">Item details</h2><span class="sub" id="detailCategory"></span></div><button class="close" id="closeDetail" aria-label="Close">×</button></div><div class="dialogbody"><div id="detailPhotos" class="detail-photos"></div><div class="detailgrid" id="detailGrid"></div><div class="breakdown"><h3>Warehouse stock breakdown</h3><div id="detailStock"></div></div><div class="breakdown"><h3>Transaction history</h3><div id="transactionHistory"></div></div><div class="actionbar" id="itemActions"><button type="button" data-action="edit">Edit Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete Item</button></div><div class="foot">Rig Site item details are shared for reference. Adding it creates a separate Drilling Yard record with its own stock, location and transaction history.</div></div></div></section>
+<section class="photo-viewer" id="photoViewer" aria-hidden="true"><button type="button" class="viewer-close" id="viewerClose">×</button><button type="button" class="viewer-nav prev" id="viewerPrev">‹</button><img id="viewerImage" alt="Enlarged item photo"><button type="button" class="viewer-nav next" id="viewerNext">›</button><div class="viewer-count" id="viewerCount"></div></section><section class="modal" id="detailModal"><div class="dialog"><div class="dialoghead"><div><h2 id="detailName">Item details</h2><span class="sub" id="detailCategory"></span></div><div class="detail-head-actions"><button type="button" class="report-secondary" id="detailPrint">Print / Save PDF</button><button class="close" id="closeDetail" aria-label="Close">×</button></div></div><div class="dialogbody"><div id="detailPhotos" class="detail-photos"></div><div class="detailgrid" id="detailGrid"></div><div class="breakdown"><h3>Warehouse stock breakdown</h3><div id="detailStock"></div></div><div class="breakdown"><h3>Transaction history</h3><div id="transactionHistory"></div></div><div class="actionbar" id="itemActions"><button type="button" data-action="edit">Edit Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete Item</button></div><div class="foot">Rig Site item details are shared for reference. Adding it creates a separate Drilling Yard record with its own stock, location and transaction history.</div></div></div></section>
 <section class="formmodal" id="formModal" aria-hidden="true"><div class="formdialog"><div class="formhead"><div><h2 id="formTitle"></h2><p id="formSubtitle"></p></div><button type="button" class="close" id="formClose" aria-label="Close">×</button></div><form id="editorForm"><div class="formbody" id="formBody"></div><div class="formfooter" id="formFooter"></div></form></div></section><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
@@ -725,18 +745,34 @@ function exportUnifiedExcel(items,file){
  const a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 $("exportExcel").onclick=()=>{const a=warehouse==="yard"?yardItems:warehouse==="rig"?rigItems:[...rigItems,...yardItems];if(warehouse==="all"){let done=0;if(rigItems.length){exportUnifiedExcel(rigItems,"Pioneer-1-Rig-Site-Inventory.xlsx");done++}if(yardItems.length){setTimeout(()=>exportUnifiedExcel(yardItems,"Pioneer-1-Drilling-Yard-Inventory.xlsx"),500);done++}if(!done)alert("No items to export in this view.");return}if(!a.length){alert("No items to export in this view.");return}exportUnifiedExcel(a,"Pioneer-1-"+(warehouse==="yard"?"Drilling-Yard":"Rig-Site")+"-Inventory.xlsx")};
-/* Editable history in online manager mode; imported offline copies are read-only. */
+/* Warehouse-aware transaction history, analytics and printable item details. */
 const baseOpenDetail=openDetail;
 openDetail=function(g){
- baseOpenDetail(g);const old=activeRigRecord(),tx=old&&Array.isArray(old.tx)?old.tx:[];
+ baseOpenDetail(g);
+ const old=activeWarehouseRecord();
  if(old){const extra=[["Section",old.sub||""],["Third-level section",old.sub2||""],["Barcode",old.bc||""]];extra.forEach(([k,v])=>{const d=document.createElement("div");d.className="detail";d.innerHTML="<small>"+esc(k)+"</small><strong>"+esc(v||"—")+"</strong>";$("detailGrid").appendChild(d)})}
  $("itemActions").hidden=offlineMode||!old;
- $("transactionHistory").innerHTML=tx.length?tx.map((t,n)=>'<div class="detail" style="margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><strong>'+esc(t.type==="IN"?"Stock IN":"Stock OUT")+' · '+esc(t.q)+' '+esc(first(old,["unit","uom"])||"pcs")+'</strong><span class="sub">'+esc(t.d||"No date")+'</span></div><div class="sub">'+esc(t.w||"No name")+(t.n?" · "+esc(t.n):"")+'</div>'+(offlineMode?"":'<div class="actionbar" style="margin:8px 0"><button type="button" data-tx-edit="'+n+'">Edit transaction</button><button type="button" class="danger" data-tx-delete="'+n+'">Delete transaction</button></div>')+'</div>').join(""):'<div class="no-photos">No transaction history recorded.</div>';
+ const entries=[
+  ...g.rig.flatMap(record=>(record.tx||[]).map((t,n)=>({t,warehouse:"Rig Site",record,own:record===old,index:n}))),
+  ...g.yard.flatMap(record=>(record.tx||[]).map((t,n)=>({t,warehouse:"Drilling Yard",record,own:record===old,index:n})))
+ ].sort((a,b)=>String(b.t.d||b.t.date||"").localeCompare(String(a.t.d||a.t.date||"")));
+ const unit=first(g.sample,["unit","uom"])||"pcs";
+ const qty=t=>Number(first(t,["q","qty","quantity"]))||0;
+ const kind=t=>String(t.type||"").toUpperCase();
+ const ins=entries.filter(x=>kind(x.t)==="IN").reduce((n,x)=>n+qty(x.t),0);
+ const outs=entries.filter(x=>kind(x.t)==="OUT").reduce((n,x)=>n+qty(x.t),0);
+ const firstOut=entries.filter(x=>kind(x.t)==="OUT").map(x=>String(x.t.d||x.t.date||"").slice(0,10)).filter(Boolean).sort()[0];
+ const days=firstOut?Math.max(1,Math.floor((new Date().setHours(0,0,0,0)-new Date(firstOut+"T00:00:00").getTime())/86400000)+1):0;
+ const avgMonth=days?outs/(days/30.4375):0,avgDay=days?outs/days:0;
+ const metrics='<div class="detailgrid"><div class="detail"><small>Total received</small><strong>'+ins+' '+esc(unit)+'</strong></div><div class="detail"><small>Total withdrawn</small><strong>'+outs+' '+esc(unit)+'</strong></div><div class="detail"><small>Average use / month</small><strong>'+avgMonth.toFixed(2)+' '+esc(unit)+'</strong></div><div class="detail"><small>Average use / day</small><strong>'+avgDay.toFixed(2)+' '+esc(unit)+'</strong></div></div>';
+ const table=entries.length?'<div class="scroll"><table class="detail-history-table"><thead><tr><th>Date</th><th>Warehouse</th><th>Movement</th><th>Qty</th><th>Person</th><th>Remarks</th><th class="no-print">Actions</th></tr></thead><tbody>'+entries.map(x=>'<tr><td>'+esc(String(x.t.d||x.t.date||"").slice(0,10)||"—")+'</td><td>'+esc(x.warehouse)+'</td><td>'+esc(kind(x.t)||"—")+'</td><td>'+qty(x.t)+' '+esc(unit)+'</td><td>'+esc(x.t.w||"—")+'</td><td>'+esc(x.t.n||"—")+'</td><td class="no-print">'+(x.own&&!offlineMode?'<button type="button" data-tx-edit="'+x.index+'">Edit</button> <button type="button" class="danger" data-tx-delete="'+x.index+'">Delete</button>':'—')+'</td></tr>').join("")+'</tbody></table></div>':'<div class="no-photos">No transaction history recorded.</div>';
+ $("transactionHistory").innerHTML='<div class="actionbar no-print"><button type="button" id="toggleMoreDetails">View More Details</button></div><div id="moreDetailsPanel" hidden>'+metrics+'</div><h4 class="history-subheading">Transaction history</h4>'+table;
 };
+$("detailPrint").onclick=()=>window.print();
 $("transactionHistory").addEventListener("click",e=>{
  const eb=e.target.closest("[data-tx-edit]"),dbtn=e.target.closest("[data-tx-delete]");if(!eb&&!dbtn)return;if(offlineMode||!requireEditor())return;
- const old=activeRigRecord(),idx=Number((eb||dbtn).dataset.txEdit??(eb||dbtn).dataset.txDelete),tx=old&&old.tx&&old.tx[idx];if(!tx)return;
- const refresh=async changed=>{if(await saveRigRecord(changed,"Transaction saved · balance recalculated")){closeEditor();const g=mergeWarehouseItems().find(x=>x.rig.some(y=>y.id===changed.id));if(g)openDetail(g)}};
+ const old=activeWarehouseRecord(),idx=Number((eb||dbtn).dataset.txEdit??(eb||dbtn).dataset.txDelete),tx=old&&old.tx&&old.tx[idx];if(!tx)return;
+ const refresh=async changed=>{if(await saveRigRecord(changed,"Transaction saved · balance recalculated")){closeEditor();const g=mergeWarehouseItems().find(x=>(changed.warehouse==="drillingyard"?x.yard:x.rig).some(y=>y.id===changed.id));if(g)openDetail(g)}};
  if(eb){
   const body='<div class="formgrid">'+selectField("Transaction type","type",[{value:"IN",label:"Stock IN"},{value:"OUT",label:"Stock OUT"}],tx.type)+field("Quantity","qty",tx.q,"number")+field("Date","date",tx.d||"","date")+field("Received / issued by","who",tx.w||"")+textareaField("Remarks","note",tx.n||"")+'</div>';
   showEditor("Edit transaction","Edit the quantity, direction, date, person, or remarks.",body,'<button type="button" class="btnquiet" id="formCancel">Cancel</button><button type="submit" class="formprimary">Save transaction</button>',async fd=>{
@@ -747,7 +783,7 @@ $("transactionHistory").addEventListener("click",e=>{
  }else{
   const body='<p>Delete this '+esc(tx.type)+' transaction of <strong>'+esc(tx.q)+'</strong>?</p><p class="formhint">The item balance will be recalculated from the remaining transactions.</p>';
   showEditor("Delete transaction?","Only this transaction will be removed.",body,'<button type="button" class="btnquiet" id="formCancel">Cancel</button><button type="submit" class="btndanger">Delete transaction</button>',async()=>{
-   const changed={...old,tx:old.tx.filter((t,n)=>n!==idx)};if(balance(changed)<0){alert("This deletion would make the item balance negative.");return}await refresh(changed)
+   const changed={...old,tx:old.tx.filter((t,n)=>n!==idx)};if(balance(changed)<0){alert("This deletion would make the item's balance negative.");return}await refresh(changed)
   });$("formCancel").onclick=closeEditor;
  }
 });
