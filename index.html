@@ -237,7 +237,8 @@ async function saveRigRecord(item,message){
    const shared={name:target.name,pn:target.pn,jde:target.jde,brand:target.brand,unit:target.unit,cat:target.cat,sub:target.sub,sub2:target.sub2,bc:target.bc};
    const other=target.warehouse==="drillingyard"?activeItem.rig:activeItem.yard;
    for(const peer of (other||[])){
-    const patch={};Object.keys(shared).forEach(k=>{if(shared[k]!==undefined)patch[k]=shared[k]});
+    const patch={};Object.keys(shared).forEach(k=>{if(shared[k]!==undefined&&String(shared[k]??"")!==String(peer[k]??""))patch[k]=shared[k]});
+    if(!Object.keys(patch).length)continue;
     await db.collection("items").doc(String(peer.id)).update(patch);
     const peerList=peer.warehouse==="drillingyard"?yardItems:rigItems;
     const pi=peerList.findIndex(x=>String(x.id)===String(peer.id));if(pi>=0)peerList[pi]={...peerList[pi],...patch};
