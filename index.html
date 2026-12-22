@@ -143,7 +143,7 @@ input,select,textarea{font-size:16px}
 #login.login{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;overflow:auto;padding:0;background:#071d38;color:#172b48}
 #login.login[hidden]{display:none!important}
 .unified-login-shell{position:relative;isolation:isolate;width:100%;min-height:100%;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(390px,.87fr);align-items:stretch;background:#071d38}
-.unified-login-shell:before{content:"";position:absolute;z-index:-1;inset:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(3,17,38,.58),rgba(3,17,38,.2) 48%,rgba(3,17,38,.4)),url("https://raw.githubusercontent.com/lizardojnathaniel/my-inventory/main/pioneer1-rig-background.jpg?v=20261222") left var(--login-photo-x,0px) top var(--login-photo-y,180px)/var(--login-photo-size,19%) auto no-repeat;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 H590 C590 180 530 220 590 360 S650 540 590 680 S530 850 590 1000 H0 Z'/%3E%3C/svg%3E");mask-size:100% 100%;mask-repeat:no-repeat}
+.unified-login-shell:before{content:"";position:absolute;z-index:-1;inset:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(3,17,38,.58),rgba(3,17,38,.2) 48%,rgba(3,17,38,.4)),url("https://raw.githubusercontent.com/lizardojnathaniel/my-inventory/main/pioneer1-rig-background.jpg?v=20261222") left -140px top -20px/95% auto no-repeat;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 H590 C590 180 530 220 590 360 S650 540 590 680 S530 850 590 1000 H0 Z'/%3E%3C/svg%3E");mask-size:100% 100%;mask-repeat:no-repeat}
 .unified-login-shell:after{content:"";position:absolute;z-index:4;pointer-events:none;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M590 0 C590 180 530 220 590 360 S650 540 590 680 S530 850 590 1000' fill='none' stroke='%2325a65a' stroke-width='4.5'/%3E%3Cpath d='M595 0 C595 180 535 220 595 360 S655 540 595 680 S535 850 595 1000' fill='none' stroke='%230078bd' stroke-width='4.5'/%3E%3Cpath d='M600 0 C600 180 540 220 600 360 S660 540 600 680 S540 850 600 1000' fill='none' stroke='%23d9272e' stroke-width='4.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .unified-login-brand{grid-column:1;grid-row:1;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:clamp(42px,6vw,88px) clamp(30px,6vw,94px) 88px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;color:#fff;background:none!important;position:relative;z-index:1;overflow:visible}
 .unified-brand-kicker{position:relative;z-index:1;color:#b9d8f7;font-size:13px;font-weight:800;letter-spacing:.3em;margin-bottom:15px}
@@ -186,21 +186,6 @@ input,select,textarea{font-size:16px}
 }
 @media(max-width:420px){.unified-login-brand{min-height:360px;padding-left:16px;padding-right:16px}.unified-login-card{padding:23px 18px}.unified-login-card input{min-height:50px}}
 
-/* User-adjustable login background */
-.login-photo-tools{position:fixed;z-index:120;top:14px;right:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-.login-photo-tools button{border:1px solid #b8cce0;border-radius:9px;padding:9px 12px;background:#fff;color:#163654;font-weight:750;box-shadow:0 3px 12px #0003}
-.login-photo-panel{position:fixed;z-index:121;top:60px;right:14px;width:min(320px,calc(100vw - 28px));padding:14px;border:1px solid #b8cce0;border-radius:13px;background:#fff;color:#18324e;box-shadow:0 12px 36px #0005}
-.login-photo-panel[hidden],.login-photo-tools[hidden]{display:none!important}
-.login-photo-panel label{display:flex;justify-content:space-between;gap:10px;margin:10px 0 5px;font-size:12px;font-weight:750}
-.login-photo-panel input{width:100%;accent-color:#174b78}
-.login-photo-panel .photo-panel-actions{display:flex;gap:8px;margin-top:12px}
-.login-photo-panel .photo-panel-actions button{flex:1;border:1px solid #cbd6e3;border-radius:8px;padding:9px;background:#f6f9fc;color:#183b60;font-weight:750}
-.login-photo-drag-surface{display:none}
-#login.photo-adjusting .login-photo-drag-surface{display:block;position:absolute;inset:0;z-index:3;cursor:grab;touch-action:none}
-#login.photo-adjusting .login-photo-drag-surface:active{cursor:grabbing}
-#login.photo-adjusting .unified-login-brand>*{pointer-events:none}
-#login.photo-adjusting .unified-login-card{z-index:5}
-@media(max-width:800px){.login-photo-tools{top:10px;right:10px}.login-photo-panel{top:54px;right:10px}}
 </style>
 </head>
 <body>
@@ -233,7 +218,7 @@ input,select,textarea{font-size:16px}
 </main>
 <section class="login" id="login" aria-label="Pioneer1 Unified Inventory sign in">
  <div class="unified-login-shell">
-  <div class="unified-login-brand"><div class="login-photo-drag-surface" id="loginPhotoDragSurface" title="Drag to reposition the login photo"></div>
+  <div class="unified-login-brand">
    <div class="unified-brand-kicker">PIONEER 1</div>
    <h1>Pioneer1<br>Unified Inventory</h1>
    <div class="unified-brand-rule"></div>
@@ -257,15 +242,6 @@ input,select,textarea{font-size:16px}
   </div>
  </div>
 
- <div class="login-photo-tools" id="loginPhotoTools"><button type="button" id="loginPhotoAdjust">Adjust background photo</button></div>
- <div class="login-photo-panel" id="loginPhotoPanel" hidden>
-  <strong>Position the login photo</strong>
-  <p style="font-size:12px;color:#5d7085;margin:5px 0">Drag the photo area, or use these controls. Save to keep your framing on this browser.</p>
-  <label for="loginPhotoX">Horizontal <output id="loginPhotoXValue">0</output></label><input id="loginPhotoX" type="range" min="-1200" max="1200" step="5" value="0">
-  <label for="loginPhotoY">Vertical <output id="loginPhotoYValue">180</output></label><input id="loginPhotoY" type="range" min="-800" max="1000" step="5" value="180">
-  <label for="loginPhotoSize">Photo size <output id="loginPhotoSizeValue">19%</output></label><input id="loginPhotoSize" type="range" min="5" max="100" step="1" value="19">
-  <div class="photo-panel-actions"><button type="button" id="loginPhotoReset">Reset</button><button type="button" id="loginPhotoSave">Save Position</button><button type="button" id="loginPhotoClose">Close</button></div>
- </div>
  <footer class="unified-login-footer"><span>Powered by <b>JNL</b></span><strong>Together, We Keep Operations Moving</strong></footer>
 </section>
 <section class="photo-viewer" id="photoViewer" aria-hidden="true"><button type="button" class="viewer-close" id="viewerClose">×</button><button type="button" class="viewer-nav prev" id="viewerPrev">‹</button><img id="viewerImage" alt="Enlarged item photo"><button type="button" class="viewer-nav next" id="viewerNext">›</button><div class="viewer-count" id="viewerCount"></div></section><section class="modal" id="detailModal"><div class="dialog"><div class="dialoghead"><div><h2 id="detailName">Item details</h2><span class="sub" id="detailCategory"></span></div><button class="close" id="closeDetail" aria-label="Close">×</button></div><div class="dialogbody"><div id="detailPhotos" class="detail-photos"></div><div class="detailgrid" id="detailGrid"></div><div class="breakdown"><h3>Warehouse stock breakdown</h3><div id="detailStock"></div></div><div class="breakdown"><h3>Transaction history</h3><div id="transactionHistory"></div></div><div class="actionbar" id="itemActions"><button type="button" data-action="edit">Edit Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete Item</button></div><div class="foot">Rig Site item details are shared for reference. Adding it creates a separate Drilling Yard record with its own stock, location and transaction history.</div></div></div></section>
@@ -783,28 +759,5 @@ $("confirmImport").onclick=()=>{
 /* Warehouse-aware detail and transaction handling. */
 activeRigRecord=function(){return activeWarehouseRecord()};
 
-/* Drag-and-save login background positioning (stored locally in this browser). */
-(()=>{
- const root=document.getElementById("login"),shell=root&&root.querySelector(".unified-login-shell");
- if(!root||!shell)return;
- const keyName="pioneer1-login-photo-position-v1",defaults={x:0,y:180,size:19};
- let pos={...defaults},drag=null;
- try{const saved=JSON.parse(localStorage.getItem(keyName)||"null");if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)&&Number.isFinite(saved.size))pos={x:saved.x,y:saved.y,size:saved.size}}catch(e){}
- const $=id=>document.getElementById(id);
- const apply=()=>{root.style.setProperty("--login-photo-x",pos.x+"px");root.style.setProperty("--login-photo-y",pos.y+"px");root.style.setProperty("--login-photo-size",pos.size+"%");$("loginPhotoX").value=pos.x;$("loginPhotoY").value=pos.y;$("loginPhotoSize").value=pos.size;$("loginPhotoXValue").textContent=pos.x+"px";$("loginPhotoYValue").textContent=pos.y+"px";$("loginPhotoSizeValue").textContent=pos.size+"%";};
- const setMode=on=>{root.classList.toggle("photo-adjusting",on);$("loginPhotoPanel").hidden=!on;$("loginPhotoAdjust").textContent=on?"Photo adjustment active":"Adjust background photo";};
- apply();
- $("loginPhotoAdjust").addEventListener("click",()=>setMode(root.classList.contains("photo-adjusting")?false:true));
- $("loginPhotoClose").addEventListener("click",()=>setMode(false));
- $("loginPhotoX").addEventListener("input",e=>{pos.x=Number(e.target.value);apply()});
- $("loginPhotoY").addEventListener("input",e=>{pos.y=Number(e.target.value);apply()});
- $("loginPhotoSize").addEventListener("input",e=>{pos.size=Number(e.target.value);apply()});
- $("loginPhotoReset").addEventListener("click",()=>{pos={...defaults};apply()});
- $("loginPhotoSave").addEventListener("click",()=>{try{localStorage.setItem(keyName,JSON.stringify(pos));setMode(false);alert("Login photo position saved on this browser.");}catch(e){alert("Could not save the photo position in this browser.");}});
- const surface=$("loginPhotoDragSurface");
- surface.addEventListener("pointerdown",e=>{if(!root.classList.contains("photo-adjusting"))return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:pos.x,py:pos.y};surface.setPointerCapture(e.pointerId);e.preventDefault()});
- surface.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;pos.x=Math.max(-1200,Math.min(1200,drag.px+e.clientX-drag.x));pos.y=Math.max(-800,Math.min(1000,drag.py+e.clientY-drag.y));apply()});
- const stop=e=>{if(drag&&drag.id===e.pointerId)drag=null};surface.addEventListener("pointerup",stop);surface.addEventListener("pointercancel",stop);
-})();
 </script>
 </body></html>
