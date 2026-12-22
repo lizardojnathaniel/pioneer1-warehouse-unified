@@ -216,11 +216,12 @@ function render(){
  $("tableTitle").textContent=warehouse==="all"?"All warehouse items":warehouse==="rig"?"Rig Site items":"Drilling Yard items";
  document.querySelectorAll("#rows tr").forEach(tr=>tr.addEventListener("click",()=>openDetail(all.find(g=>g.key===tr.dataset.key))));
 }
-function openDetail(g){if(!g)return;activeItem=g;const i=g.sample;$("itemActions").innerHTML=signedInWarehouse()==="drillingyard"?(g.yard.length?'<span class="formhint">Already added to your Drilling Yard inventory.</span>':'<button type="button" class="formprimary" data-action="add-yard">＋ Add to Drilling Yard inventory</button>'):'<button type="button" data-action="edit">Edit Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete Item</button>';$("detailName").textContent=itemName(i);$("detailCategory").textContent=category(i)||"Uncategorized";const fields=[["Part number",partNo(i)],["JDE number",jdeNo(i)],["Brand",brand(i)],["Unit",first(i,["unit","uom"])],["Rig Site location",first(i,["location","loc"])],["Drilling Yard location",[...new Set(g.yard.map(y=>String(first(y,["location","loc","bin","binLocation","storageLocation","rack","shelf"])).trim()).filter(Boolean))].join(", ")||"Not provided"],["Remarks",first(i,["remarks","remark","notes"])]];const photos=Array.isArray(i.images)?i.images.filter(p=>p&&typeof p.url==="string"&&/^https:\/\/res\.cloudinary\.com\/dg0tuchb\//.test(p.url)):[];photoGallery=photos.map(p=>p.url);$("detailPhotos").innerHTML=photos.length?'<div class="photo-strip">'+photos.map((p,n)=>'<a href="#" data-photo-index="'+n+'" aria-label="Enlarge photo"><img src="'+esc(p.url)+'" alt="'+esc(itemName(i))+' photo '+(n+1)+'" loading="lazy"></a>').join("")+'</div>':'<div class="no-photos">No photos saved for this item.</div>';$("detailGrid").innerHTML=fields.map(([k,v])=>'<div class="detail"><small>'+esc(k)+'</small><strong>'+esc(v||"—")+'</strong></div>').join("");$("detailStock").innerHTML='<div class="detailgrid"><div class="detail"><small>Rig Site quantity</small><strong>'+g.rigQty+'</strong></div><div class="detail"><small>Drilling Yard quantity</small><strong>'+(g.yard.length?g.yardQty:"No item record yet")+'</strong></div></div>';$("detailModal").classList.add("open")}
+function openDetail(g){if(!g)return;activeItem=g;const i=g.sample;const own=signedInWarehouse()==="drillingyard"?g.yard:g.rig;$("itemActions").innerHTML=own.length?'<button type="button" data-action="edit">Edit My Warehouse Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete My Warehouse Item</button>':(signedInWarehouse()==="drillingyard"?'<button type="button" class="formprimary" data-action="add-yard">＋ Add to Drilling Yard inventory</button>':'<button type="button" class="formprimary" data-action="add-rig">＋ Add to Rig Site inventory</button>');$("detailName").textContent=itemName(i);$("detailCategory").textContent=category(i)||"Uncategorized";const fields=[["Part number",partNo(i)],["JDE number",jdeNo(i)],["Brand",brand(i)],["Unit",first(i,["unit","uom"])],["Rig Site location",first(i,["location","loc"])],["Drilling Yard location",[...new Set(g.yard.map(y=>String(first(y,["location","loc","bin","binLocation","storageLocation","rack","shelf"])).trim()).filter(Boolean))].join(", ")||"Not provided"],["Remarks",first(i,["remarks","remark","notes"])]];const photos=Array.isArray(i.images)?i.images.filter(p=>p&&typeof p.url==="string"&&/^https:\/\/res\.cloudinary\.com\/dg0tuchb\//.test(p.url)):[];photoGallery=photos.map(p=>p.url);$("detailPhotos").innerHTML=photos.length?'<div class="photo-strip">'+photos.map((p,n)=>'<a href="#" data-photo-index="'+n+'" aria-label="Enlarge photo"><img src="'+esc(p.url)+'" alt="'+esc(itemName(i))+' photo '+(n+1)+'" loading="lazy"></a>').join("")+'</div>':'<div class="no-photos">No photos saved for this item.</div>';$("detailGrid").innerHTML=fields.map(([k,v])=>'<div class="detail"><small>'+esc(k)+'</small><strong>'+esc(v||"—")+'</strong></div>').join("");$("detailStock").innerHTML='<div class="detailgrid"><div class="detail"><small>Rig Site quantity</small><strong>'+g.rigQty+'</strong></div><div class="detail"><small>Drilling Yard quantity</small><strong>'+(g.yard.length?g.yardQty:"No item record yet")+'</strong></div></div>';$("detailModal").classList.add("open")}
 
 
 function makeId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,10))}
 function signedInWarehouse(){const u=auth.currentUser;if(!u)return "rigsite";if(u.uid==="dXRujOQsBpZXCBOIiU4Nf9nTo0G3")return "drillingyard";return "rigsite"}
+function activeWarehouseRecord(){if(!activeItem)return null;return signedInWarehouse()==="drillingyard"?(activeItem.yard&&activeItem.yard.length?activeItem.yard[0]:null):(activeItem.rig&&activeItem.rig.length?activeItem.rig[0]:null)}
 function activeRigRecord(){return activeItem&&activeItem.rig&&activeItem.rig.length?activeItem.rig[0]:null}
 function requireEditor(){if(!auth.currentUser){alert("Please sign in first.");return false}return true}
 async function saveRigRecord(item,message){
@@ -271,7 +272,7 @@ function itemEditor(item=null){
   const name=String(fd.get("name")||"").trim();if(!name){alert("Item name is required.");return}
   const cat=Number(fd.get("cat"));if(!Number.isInteger(cat)||!categoryNames[cat]){alert("Please choose a category.");return}
   const data={...(item||{}),id:item?.id||makeId(),warehouse:item?.warehouse||signedInWarehouse(),cat,name,brand:String(fd.get("brand")||"").trim(),jde:String(fd.get("jde")||"").trim(),unit:String(fd.get("unit")||"pcs").trim()||"pcs",pn:String(fd.get("pn")||"").trim(),loc:String(fd.get("loc")||"").trim(),bc:String(fd.get("bc")||"").trim(),sub:String(fd.get("sub")||"").trim(),sub2:String(fd.get("sub2")||"").trim(),remarks:String(fd.get("remarks")||"").trim(),tx:Array.isArray(item?.tx)?item.tx:[]};
-  if(await saveRigRecord(data,editing?"Item details updated":"New item saved · "+(data.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" synced")){closeEditor();if(editing){const latest=mergeWarehouseItems().find(g=>g.rig.some(x=>x.id===data.id));if(latest)openDetail(latest)}}
+  if(await saveRigRecord(data,editing?"Item details updated":"New item saved · "+(data.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" synced")){closeEditor();if(editing){const latest=mergeWarehouseItems().find(g=>(data.warehouse==="drillingyard"?g.yard:g.rig).some(x=>x.id===data.id));if(latest)openDetail(latest)}}
  });
  $("formCancel").onclick=closeEditor;
  const catEl=$("f_cat"),subEl=$("f_sub"),sub2El=$("f_sub2");
@@ -324,15 +325,24 @@ async function addRigItemToYard(){
   if(latest)openDetail(latest);
  }
 }
+async function addRigItemToRig(){
+ if(!requireEditor()||signedInWarehouse()!=="rigsite"||!activeItem)return;
+ if(activeItem.rig&&activeItem.rig.length){alert("This item is already in Rig Site inventory.");return}
+ const source=activeItem.yard&&activeItem.yard.length?activeItem.yard[0]:activeItem.sample;
+ if(!source){alert("Drilling Yard item details are unavailable.");return}
+ const copy={...source,id:makeId(),warehouse:"rigsite",loc:"",location:"",tx:[],remarks:""};
+ delete copy.createdAt;delete copy.updatedAt;
+ if(await saveRigRecord(copy,"Item added to Rig Site inventory")){const latest=mergeWarehouseItems().find(g=>g.rig.some(x=>x.id===copy.id));if(latest)openDetail(latest)}
+}
 async function addNewItem(){itemEditor(null)}
 async function editActiveItem(){
- if(!requireEditor())return;const old=activeRigRecord();
- if(!old){alert("This item has no editable Rig Site record. Drilling Yard editing is not enabled yet.");return}
+ if(!requireEditor())return;const old=activeWarehouseRecord();
+ if(!old){alert("Add this item to your warehouse inventory first.");return}
  itemEditor(old);
 }
 function recordStock(type){
- if(!requireEditor())return;const old=activeRigRecord();
- if(!old){alert("This item has no editable Rig Site record. Drilling Yard editing is not enabled yet.");return}
+ if(!requireEditor())return;const old=activeWarehouseRecord();
+ if(!old){alert("Add this item to your warehouse inventory first.");return}
  const current=balance(old),isIn=type==="IN",today=new Date(),date=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
  const banner='<div class="stockbanner '+(isIn?"":"out")+'"><div class="symbol">'+(isIn?"+":"−")+'</div><div><strong>'+(isIn?"Stock received":"Stock issued")+'</strong><small>'+esc(itemName(old))+' · Current balance: '+current+'</small></div></div>';
  const body=banner+'<div class="formgrid">'+field("Quantity","qty","","number",true,"Enter whole-number quantity")+
@@ -345,22 +355,22 @@ function recordStock(type){
   const d=String(fd.get("date")||"");if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){alert("Choose a valid transaction date.");return}
   const tx={id:makeId(),type,q:qty,d,w:String(fd.get("who")||"").trim(),n:String(fd.get("note")||"").trim()};
   const updated={...old,tx:[...(Array.isArray(old.tx)?old.tx:[]),tx]};
-  if(await saveRigRecord(updated,"Stock "+type+" recorded · Rig Site synced")){closeEditor();const latest=mergeWarehouseItems().find(g=>g.rig.some(x=>x.id===updated.id));if(latest)openDetail(latest)}
+  if(await saveRigRecord(updated,"Stock "+type+" recorded · "+(updated.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" synced")){closeEditor();const latest=mergeWarehouseItems().find(g=>(updated.warehouse==="drillingyard"?g.yard:g.rig).some(x=>x.id===updated.id));if(latest)openDetail(latest)}
  });
  $("formCancel").onclick=closeEditor;
 }
 function deleteActiveItem(){
- if(!requireEditor())return;const old=activeRigRecord();
- if(!old){alert("This item has no editable Rig Site record. Drilling Yard editing is not enabled yet.");return}
- const body='<p>Are you sure you want to delete <strong>'+esc(itemName(old))+'</strong>?</p><p class="formhint">This permanently removes the item record and its transaction history from the shared Rig Site database.</p>';
+ if(!requireEditor())return;const old=activeWarehouseRecord();
+ if(!old){alert("Add this item to your warehouse inventory first.");return}
+ const body='<p>Are you sure you want to delete <strong>'+esc(itemName(old))+'</strong>?</p><p class="formhint">This permanently removes only your warehouse item record and its transaction history.</p>';
  showEditor("Delete item?","This action cannot be undone.",body,'<button type="button" class="btnquiet" id="formCancel">Keep item</button><button type="submit" class="btndanger">Delete permanently</button>',async()=>{
-  try{setStatus("Deleting item…");await db.collection("items").doc(String(old.id)).delete();closeEditor();$("detailModal").classList.remove("open");setStatus("Item deleted · Rig Site synced","ok")}
+  try{setStatus("Deleting item…");await db.collection("items").doc(String(old.id)).delete();closeEditor();$("detailModal").classList.remove("open");setStatus("Item deleted · "+(old.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" synced","ok")}
   catch(e){setStatus(e.code==="permission-denied"?"Delete blocked by Firestore permissions":"Delete failed","bad");alert(e.code==="permission-denied"?"Firestore denied deletion. No record was deleted. Check the existing Firestore security rules.":"Could not delete this item: "+(e.message||e.code))}
  });
  $("formCancel").onclick=closeEditor;
 }
 $("addItemBtn").onclick=addNewItem;
-$("itemActions").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a==="add-yard")addRigItemToYard();if(a==="edit")editActiveItem();if(a==="in")recordStock("IN");if(a==="out")recordStock("OUT");if(a==="delete")deleteActiveItem()});
+$("itemActions").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const a=b.dataset.action;if(a==="add-yard")addRigItemToYard();if(a==="add-rig")addRigItemToRig();if(a==="edit")editActiveItem();if(a==="in")recordStock("IN");if(a==="out")recordStock("OUT");if(a==="delete")deleteActiveItem()});
 function showPhotoViewer(){if(!photoGallery.length)return;$("viewerImage").src=photoGallery[photoIndex];$("viewerCount").textContent=(photoIndex+1)+" / "+photoGallery.length;$("viewerPrev").hidden=photoGallery.length<2;$("viewerNext").hidden=photoGallery.length<2;$("photoViewer").classList.add("open");$("photoViewer").setAttribute("aria-hidden","false")}
 function closePhotoViewer(){$("photoViewer").classList.remove("open");$("photoViewer").setAttribute("aria-hidden","true");$("viewerImage").src=""}
 function movePhoto(d){if(photoGallery.length<2)return;photoIndex=(photoIndex+d+photoGallery.length)%photoGallery.length;showPhotoViewer()}
