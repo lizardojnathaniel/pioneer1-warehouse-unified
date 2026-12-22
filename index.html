@@ -285,6 +285,61 @@ input,select,textarea{font-size:16px}
  .detail-head-actions #detailPrint{font-size:10px;padding:7px;}
 }
 
+
+/* Mobile login redesign: shorter photo banner, centered sign-in card, safe-area and keyboard friendly. */
+@media(max-width:800px){
+ #login.login{position:fixed;inset:0;display:block;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:0;background:#071d38;}
+ #login.login[hidden]{display:none!important;}
+ .unified-login-shell{width:100%;min-height:100svh;min-height:100dvh;display:flex;flex-direction:column;gap:0;padding:0 0 14px;background:#071d38;}
+ .unified-login-shell:before{inset:0 0 auto;height:245px;width:100%;background-image:linear-gradient(180deg,rgba(3,17,38,.28),rgba(3,17,38,.5)),url("https://raw.githubusercontent.com/lizardojnathaniel/my-inventory/main/pioneer1-rig-background.jpg?v=20261222");background-position:center center;background-size:cover;background-repeat:no-repeat;mask-image:none;}
+ .unified-login-shell:after{inset:0 0 auto;height:245px;background:none;pointer-events:none;}
+ .unified-login-brand{width:100%;min-height:245px;flex:0 0 245px;box-sizing:border-box;justify-content:center;align-items:center;text-align:center;padding:30px 18px 38px;}
+ .unified-brand-kicker{font-size:10px;letter-spacing:.25em;margin:0 0 9px;}
+ .unified-login-brand h1{font-size:clamp(32px,8.5vw,43px);line-height:1.02;letter-spacing:-.045em;max-width:100%;text-wrap:balance;}
+ .unified-brand-rule{width:58px;height:3px;margin:12px auto 0;}
+ .unified-brand-tagline{font-size:10px;line-height:1.4;letter-spacing:.08em;margin:10px 0 0;max-width:330px;}
+ .unified-login-card{width:min(440px,calc(100% - 28px));box-sizing:border-box;flex:0 0 auto;align-self:center;justify-self:auto;margin:-12px auto 12px;padding:21px 20px 19px;gap:11px;border-radius:18px;background:#fff;box-shadow:0 15px 42px rgba(0,0,0,.28);}
+ .unified-login-heading{gap:3px;margin-bottom:0;}
+ .unified-login-mark{width:42px;height:32px;margin-bottom:3px;}
+ .unified-login-heading h2{font-size:23px;}
+ .unified-login-heading p{font-size:12px;}
+ .unified-login-status{padding:8px 10px;margin:2px 0 3px;font-size:11px;}
+ .unified-login-card label{font-size:12px;margin:3px 0 -5px;}
+ .unified-login-card input{min-height:48px;padding:11px 13px;border-radius:10px;font-size:16px;}
+ .unified-login-submit{min-height:49px;padding:10px 15px;font-size:15px;}
+ .unified-offline{min-height:44px;font-size:13px;}
+ .unified-login-authorized{font-size:11px;margin-top:0;}
+ .unified-login-footer{position:relative;inset:auto;width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:transparent;border:0;text-align:center;}
+ .unified-login-footer span,.unified-login-footer strong{font-size:10px;line-height:1.4;}
+}
+@media(max-width:420px){
+ .unified-login-shell:before,.unified-login-shell:after{height:220px;}
+ .unified-login-brand{min-height:220px;flex-basis:220px;padding:25px 15px 32px;}
+ .unified-login-brand h1{font-size:clamp(29px,8vw,36px);}
+ .unified-brand-tagline{font-size:9px;margin-top:8px;}
+ .unified-login-card{width:calc(100% - 24px);padding:18px 16px 16px;margin-top:-10px;gap:9px;}
+ .unified-login-heading h2{font-size:21px;}
+ .unified-login-status{font-size:10px;}
+}
+@media(max-height:700px) and (max-width:800px){
+ .unified-login-shell:before,.unified-login-shell:after{height:185px;}
+ .unified-login-brand{min-height:185px;flex-basis:185px;padding-top:18px;padding-bottom:25px;}
+ .unified-login-brand h1{font-size:clamp(27px,7vw,34px);}
+ .unified-brand-tagline{margin-top:6px;font-size:9px;}
+ .unified-login-card{padding-top:15px;padding-bottom:14px;gap:8px;}
+ .unified-login-mark{display:none;}
+ .unified-login-status{padding:6px 9px;}
+}
+@media(max-width:800px) and (orientation:landscape){
+ .unified-login-shell{min-height:100%;padding-bottom:8px;}
+ .unified-login-shell:before,.unified-login-shell:after{height:155px;}
+ .unified-login-brand{min-height:155px;flex-basis:155px;padding:12px 18px 20px;}
+ .unified-login-brand h1{font-size:29px;}
+ .unified-brand-tagline{font-size:9px;margin-top:5px;}
+ .unified-login-card{margin-top:-8px;padding:13px 18px;gap:7px;}
+ .unified-login-mark{display:none;}
+}
+
 </style>
 </head>
 <body>
