@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#10243d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="pioneer1-icon.svg">
+<link rel="apple-touch-icon" href="pioneer1-icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pioneer1 Inventory">
 <title>Pioneer 1 Warehouse — Unified Inventory</title>
 <style>
 :root{color-scheme:light;--navy:#10243d;--navy2:#183b60;--blue:#2465a6;--bg:#f2f5f8;--surface:#fff;--ink:#172638;--muted:#66788b;--line:#dce4ec;--green:#16824a;--red:#bd3434;--amber:#a66a08}
@@ -262,7 +267,7 @@ const itemName=i=>String(first(i,["name","itemName","description","item"])||"Unn
 const partNo=i=>String(first(i,["part","partNo","partNumber","pn","part_number"]));
 const jdeNo=i=>String(first(i,["jde","jdeNumber","jdeNo","jde_number"]));
 const brand=i=>String(first(i,["brand","manufacturer"]));
-const category=i=>{const raw=first(i,["catName","category","cat","endUse"]);if(raw===""||raw===null||raw===undefined)return "";if((typeof raw==="number"||/^\d+$/.test(String(raw).trim()))&&Number.isInteger(Number(raw))){return categoryNames[Number(raw)]||("Unknown category ("+raw+")")}return String(raw)};
+const category=i=>{const raw=first(i,["catName","category","cat","endUse"]);if(raw===""||raw===null||raw===undefined)return "";if((typeof raw==="number"||/^\d+$/.test(String(raw).trim()))&&Number.isInteger(Number(raw))){return categoryNames[Number(raw)]||"Unassigned"}const named=categoryNames.find(x=>key(x)===key(raw));return named||String(raw)};
 const balance=i=>Array.isArray(i.tx)?i.tx.reduce((n,t)=>n+(String(t.type).toUpperCase()==="IN"?Number(t.q)||0:-(Number(t.q)||0)),0):Number(i.quantity??i.qty??0)||0;
 const key=s=>String(s||"").trim().toLowerCase().replace(/\s+/g," ");
 function matchKey(i){const p=key(partNo(i)),j=key(jdeNo(i)),n=key(itemName(i));return p?"P:"+p:j?"J:"+j:"N:"+n}
@@ -274,7 +279,7 @@ function mergeWarehouseItems(){
 }
 function setStatus(text,state=""){ $("statusText").textContent=text;$("status").className="status "+state}
 function populateCategories(){const values=[...categoryNames];const current=$("category").value;$("category").innerHTML='<option value="">All categories</option>'+values.map(v=>'<option>'+esc(v)+'</option>').join("");$("category").value=values.includes(current)?current:""}
-function assignments(i){const a=[];const add=(c,s="",s2="")=>{if(Number.isInteger(Number(c)))a.push({cat:Number(c),sub:String(s||""),sub2:String(s2||"")})};add(i.cat,i.sub,i.sub2);if(Array.isArray(i.assignments))i.assignments.forEach(x=>{if(x&&typeof x==="object")add(x.cat,x.sub,x.sub2)});return a}
+function assignments(i){const a=[];const cleanSub=v=>/^(unidentified|unassigned)$/i.test(String(v||"").trim())?"":String(v||"").trim();const add=(c,s="",s2="")=>{let n=Number(c);if(typeof c==="string"&&!/^\d+$/.test(c.trim()))n=categoryNames.findIndex(x=>key(x)===key(c));if(c===undefined||c===null||String(c).trim()===""||!Number.isInteger(n)||n<0||n>=categoryNames.length)return;a.push({cat:n,sub:cleanSub(s),sub2:cleanSub(s2)})};add(i.cat,i.sub,i.sub2);if(Array.isArray(i.assignments))i.assignments.forEach(x=>{if(x&&typeof x==="object")add(x.cat,x.sub,x.sub2)});return a}
 function renderSubtabs(){
  const catName=$("category").value,catIndex=categoryNames.indexOf(catName);
  if(!catName||catIndex<0){$("subTabs").innerHTML="";$("sub2Tabs").innerHTML="";activeSub="ALL";activeSub2="ALL";return}
@@ -306,7 +311,23 @@ function render(){
  $("tableTitle").textContent=warehouse==="all"?"All warehouse items":warehouse==="rig"?"Rig Site items":"Drilling Yard items";
  document.querySelectorAll("#rows tr").forEach(tr=>tr.addEventListener("click",()=>openDetail(all.find(g=>g.key===tr.dataset.key))));
 }
-function openDetail(g){if(!g)return;activeItem=g;const i=g.sample;const own=signedInWarehouse()==="drillingyard"?g.yard:g.rig;$("itemActions").innerHTML=own.length?'<button type="button" data-action="edit">Edit My Warehouse Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete My Warehouse Item</button>':(signedInWarehouse()==="drillingyard"?'<button type="button" class="formprimary" data-action="add-yard">＋ Add to Drilling Yard inventory</button>':'<button type="button" class="formprimary" data-action="add-rig">＋ Add to Rig Site inventory</button>');$("detailName").textContent=itemName(i);$("detailCategory").textContent=category(i)||"Uncategorized";const fields=[["Part number",partNo(i)],["JDE number",jdeNo(i)],["Brand",brand(i)],["Unit",first(i,["unit","uom"])],["Rig Site location",[...new Set(g.rig.map(x=>String(first(x,["loc","location","bin","binLocation","storageLocation","rack","shelf"])).trim()).filter(Boolean))].join(", ")||"Not provided"],["Drilling Yard location",[...new Set(g.yard.map(y=>String(first(y,["loc","location","bin","binLocation","storageLocation","rack","shelf"])).trim()).filter(Boolean))].join(", ")||"Not provided"],["Remarks",first(i,["remarks","remark","notes"])]];const photos=Array.isArray(i.images)?i.images.filter(p=>p&&typeof p.url==="string"&&/^https:\/\/res\.cloudinary\.com\/dg0tuchb\//.test(p.url)):[];photoGallery=photos.map(p=>p.url);$("detailPhotos").innerHTML=photos.length?'<div class="photo-strip">'+photos.map((p,n)=>'<a href="#" data-photo-index="'+n+'" aria-label="Enlarge photo"><img src="'+esc(p.url)+'" alt="'+esc(itemName(i))+' photo '+(n+1)+'" loading="lazy"></a>').join("")+'</div>':'<div class="no-photos">No photos saved for this item.</div>';$("detailGrid").innerHTML=fields.map(([k,v])=>'<div class="detail"><small>'+esc(k)+'</small><strong>'+esc(v||"—")+'</strong></div>').join("");$("detailStock").innerHTML='<div class="detailgrid"><div class="detail"><small>Rig Site quantity</small><strong>'+g.rigQty+'</strong></div><div class="detail"><small>Drilling Yard quantity</small><strong>'+(g.yard.length?g.yardQty:"No item record yet")+'</strong></div></div>';$("detailModal").classList.add("open")}
+function openDetail(g){
+ if(!g)return;activeItem=g;const i=g.sample,own=signedInWarehouse()==="drillingyard"?g.yard:g.rig;
+ $("itemActions").innerHTML=own.length?'<button type="button" data-action="edit">Edit My Warehouse Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete My Warehouse Item</button>':(signedInWarehouse()==="drillingyard"?'<button type="button" class="formprimary" data-action="add-yard">＋ Add to Drilling Yard inventory</button>':'<button type="button" class="formprimary" data-action="add-rig">＋ Add to Rig Site inventory</button>');
+ $("detailName").textContent=itemName(i);$("detailCategory").textContent=category(i)||"Uncategorized";
+ const fields=[["Part number",partNo(i)],["JDE number",jdeNo(i)],["Brand",brand(i)],["Unit",first(i,["unit","uom"])],["Rig Site location",[...new Set(g.rig.map(x=>String(first(x,["loc","location","bin","binLocation","storageLocation","rack","shelf"])).trim()).filter(Boolean))].join(", ")||"Not provided"],["Drilling Yard location",[...new Set(g.yard.map(y=>String(first(y,["loc","location","bin","binLocation","storageLocation","rack","shelf"])).trim()).filter(Boolean))].join(", ")||"Not provided"],["Remarks",first(i,["remarks","remark","notes"])]];
+ const photos=Array.isArray(i.images)?i.images.filter(p=>p&&typeof p.url==="string"&&/^https:\/\/res\\.cloudinary\\.com\\/dg0tuchb\\//.test(p.url)):[];photoGallery=photos.map(p=>p.url);
+ $("detailPhotos").innerHTML=photos.length?'<div class="photo-strip">'+photos.map((p,n)=>'<a href="#" data-photo-index="'+n+'" aria-label="Enlarge photo"><img src="'+esc(p.url)+'" alt="'+esc(itemName(i))+' photo '+(n+1)+'" loading="lazy"></a>').join("")+'</div>':'<div class="no-photos">No photos saved for this item.</div>';
+ $("detailGrid").innerHTML=fields.map(([k,v])=>'<div class="detail"><small>'+esc(k)+'</small><strong>'+esc(v||"—")+'</strong></div>').join("");
+ $("detailStock").innerHTML='<div class="detailgrid"><div class="detail"><small>Rig Site quantity</small><strong>'+g.rigQty+'</strong></div><div class="detail"><small>Drilling Yard quantity</small><strong>'+(g.yard.length?g.yardQty:"No item record yet")+'</strong></div></div>';
+ const tx=[...g.rig.map(x=>(x.tx||[]).map(t=>({...t,warehouse:"Rig Site"}))).flat(),...g.yard.map(x=>(x.tx||[]).map(t=>({...t,warehouse:"Drilling Yard"}))).flat()].sort((a,b)=>String(b.d||b.date||"").localeCompare(String(a.d||a.date||"")));
+ const date=t=>String(first(t,["d","date","timestamp"])||"").slice(0,10),qty=t=>Number(first(t,["q","qty","quantity"]))||0,type=t=>String(t.type||"").toUpperCase();
+ const outs=tx.filter(t=>type(t)==="OUT"),ins=tx.filter(t=>type(t)==="IN"),totalOut=outs.reduce((n,t)=>n+qty(t),0),totalIn=ins.reduce((n,t)=>n+qty(t),0);
+ const firstOut=outs.map(date).filter(Boolean).sort()[0],days=firstOut?Math.max(1,Math.floor((new Date().setHours(0,0,0,0)-new Date(firstOut+"T00:00:00").getTime())/86400000)+1):0,avg=days?totalOut/(days/30.4375):0;
+ $("transactionHistory").innerHTML='<div class="actionbar"><button type="button" id="toggleMoreDetails">View More Details</button></div><div id="moreDetailsPanel" hidden><div class="detailgrid"><div class="detail"><small>Total received</small><strong>'+totalIn+'</strong></div><div class="detail"><small>Total withdrawn</small><strong>'+totalOut+'</strong></div><div class="detail"><small>Average use / month</small><strong>'+avg.toFixed(2)+'</strong></div><div class="detail"><small>Average use / day</small><strong>'+(days?(totalOut/days).toFixed(2):"0.00")+'</strong></div></div></div>'+(tx.length?'<div class="scroll"><table><thead><tr><th>Date</th><th>Warehouse</th><th>Type</th><th>Qty</th><th>Person / Remarks</th></tr></thead><tbody>'+tx.map(t=>'<tr><td>'+esc(date(t)||"—")+'</td><td>'+esc(t.warehouse)+'</td><td>'+esc(type(t)||"—")+'</td><td>'+qty(t)+'</td><td>'+esc(first(t,["w","name","person","n","remarks"]))+'</td></tr>').join("")+'</tbody></table></div>':'<div class="no-photos">No transaction history recorded.</div>');
+ $("detailModal").classList.add("open");
+}
+
 
 
 function makeId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,10))}
