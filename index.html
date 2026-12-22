@@ -122,6 +122,7 @@ input,select,textarea{font-size:16px}
 @media print{body *{visibility:hidden!important}#reportPanel,#reportPanel *{visibility:visible!important}#reportPanel{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:10mm!important;border:0!important;box-shadow:none!important}#reportPanel .report-filters,#reportPanel .report-actions,#reportPanel .report-close{display:none!important}.report-table{min-width:0!important;width:100%!important}.report-table th,.report-table td{font-size:8pt!important;padding:5px!important;color:#000!important}.report-heading p{color:#333!important}}
 
 .import-review{position:fixed;inset:0;z-index:50;background:#081a2dcc;display:grid;place-items:center;padding:16px}.import-review[hidden]{display:none}.import-review-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 22px 70px #0005}.import-review-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.import-review-top h2{margin:4px 0;color:var(--navy);font-size:19px}.import-review-top p{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.import-review-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}.import-review-stat{background:#f4f7fa;border:1px solid var(--line);border-radius:10px;padding:12px}.import-review-stat strong{display:block;color:var(--navy);font-size:21px}.import-review-stat span{font-size:10px;color:var(--muted);text-transform:uppercase}.import-review-warnings{font-size:12px;color:#75520e;background:#fff8e8;border-radius:9px;padding:10px;max-height:130px;overflow:auto}.import-review-warnings:empty{display:none}.import-review-note{font-size:11px;color:var(--muted);line-height:1.5}.import-review-actions{display:flex;justify-content:flex-end;margin-top:15px}.import-review-actions button{min-height:44px}@media(max-width:560px){.import-review{padding:10px;align-items:end}.import-review-card{border-radius:16px 16px 0 0;padding:17px 15px calc(17px + env(safe-area-inset-bottom))}.import-review-stats{gap:6px}.import-review-stat{padding:9px}.import-review-stat strong{font-size:18px}}
+.catalog-match-list{display:grid;gap:7px;margin-top:8px}.catalog-match-option{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer}.catalog-match-option strong{font-size:14px}.catalog-match-option span,.catalog-match-option small{font-size:12px;color:var(--muted)}.catalog-match-option:hover{border-color:var(--accent)}
 </style>
 </head>
 <body>
@@ -257,6 +258,7 @@ function itemEditor(item=null){
  field("Item name","name",item?.name||"","text",true,"Enter item name")+
  field("Part number","pn",item?.pn||"")+
  field("JDE number","jde",item?.jde||"")+
+ '<div class="field full" id="catalogMatchSuggestions" hidden></div>'+
  field("Brand","brand",item?.brand||"")+
  selectField("Unit of measure","unit",["pcs","ea","set","box","pair","roll","meter","liter","kg","gallon"].map(x=>({value:x,label:x})),item?.unit||"pcs")+
  field((signedInWarehouse()==="drillingyard"?"Drilling Yard":"Rig Site")+" location","loc",item?.loc||item?.location||"")+
@@ -273,6 +275,38 @@ function itemEditor(item=null){
  });
  $("formCancel").onclick=closeEditor;
  const catEl=$("f_cat"),subEl=$("f_sub"),sub2El=$("f_sub2");
+ const pnEl=$("f_pn"),jdeEl=$("f_jde"),nameEl=$("f_name"),brandEl=$("f_brand"),unitEl=$("f_unit"),matchBox=$("catalogMatchSuggestions");
+ function findCatalogMatches(){
+  const pn=String(pnEl.value||"").trim().toLowerCase(),jde=String(jdeEl.value||"").trim().toLowerCase();
+  const seen=new Set(),matches=[];
+  for(const x of [...rigItems,...yardItems]){
+   const xpn=String(x.pn||"").trim().toLowerCase(),xjde=String(x.jde||"").trim().toLowerCase();
+   if(!((pn&&xpn&&xpn===pn)||(jde&&xjde&&xjde===jde)))continue;
+   const key=String(x.id||"")+"|"+String(x.warehouse||"");
+   if(seen.has(key))continue;seen.add(key);matches.push(x);
+  }
+  return matches.slice(0,8);
+ }
+ function renderCatalogMatches(){
+  if(editing){matchBox.hidden=true;return}
+  const matches=findCatalogMatches();
+  if(!matches.length){matchBox.hidden=true;matchBox.innerHTML="";return}
+  matchBox.hidden=false;
+  matchBox.innerHTML='<label>Existing catalog match — select to fill item name and classification</label><div class="catalog-match-list">'+matches.map((x,i)=>'<button type="button" class="catalog-match-option" data-match-index="'+i+'"><strong>'+esc(x.name||"Unnamed item")+'</strong><span>'+esc(categoryNames[Number(x.cat)]||"Unclassified")+(x.sub?" › "+esc(x.sub):"")+(x.sub2?" › "+esc(x.sub2):"")+'</span><small>'+(x.pn?"Part: "+esc(x.pn):"")+(x.pn&&x.jde?" · ":"")+(x.jde?"JDE: "+esc(x.jde):"")+' · '+(x.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+'</small></button>').join("")+'</div>';
+  matchBox.querySelectorAll("[data-match-index]").forEach(btn=>btn.onclick=()=>{
+   const x=matches[Number(btn.dataset.matchIndex)];if(!x)return;
+   nameEl.value=x.name||"";catEl.value=String(x.cat??"");
+   subEl.innerHTML='<option value="">No subcategory / Others</option>'+optionsForSub(Number(x.cat)).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join("");
+   subEl.value=x.sub||"";
+   sub2El.innerHTML='<option value="">No third-level subcategory</option>'+optionsForSub2(Number(x.cat),x.sub||"").map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join("");
+   sub2El.value=x.sub2||"";
+   if(brandEl&&!brandEl.value)brandEl.value=x.brand||"";
+   if(unitEl)unitEl.value=x.unit||"pcs";
+   matchBox.hidden=true;
+  });
+ }
+ pnEl.addEventListener("input",renderCatalogMatches);jdeEl.addEventListener("input",renderCatalogMatches);
+
  catEl.onchange=()=>{subEl.innerHTML='<option value="">No subcategory / Others</option>'+optionsForSub(Number(catEl.value)).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join("");sub2El.innerHTML='<option value="">No third-level subcategory</option>'};
  subEl.onchange=()=>{sub2El.innerHTML='<option value="">No third-level subcategory</option>'+optionsForSub2(Number(catEl.value),subEl.value).map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join("")};
 }
