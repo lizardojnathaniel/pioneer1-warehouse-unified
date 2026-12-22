@@ -30,33 +30,11 @@ service cloud.firestore {
         && request.auth.uid == "dXRujOQsBpZXCBOIiU4Nf9nTo0G3";
     }
 
-    function ownsWarehouse(warehouse) {
-      return (rigSiteUser() && warehouse == "rigsite")
-        || (drillingYardUser() && warehouse == "drillingyard");
-    }
-
     match /items/{id} {
-      // Both warehouse accounts can see both warehouses.
+      // Temporary safe access: warehouse accounts can read inventory,
+      // but only existing master accounts can change records.
       allow read: if master() || viewer() || rigSiteUser() || drillingYardUser();
-
-      // New records must declare their warehouse.
-      allow create: if master()
-        || (signedIn()
-          && request.resource.data.warehouse is string
-          && ownsWarehouse(request.resource.data.warehouse));
-
-      // Existing records must already belong to the caller's warehouse,
-      // and the warehouse field cannot be changed by a warehouse account.
-      allow update: if master()
-        || (signedIn()
-          && resource.data.warehouse is string
-          && request.resource.data.warehouse == resource.data.warehouse
-          && ownsWarehouse(resource.data.warehouse));
-
-      allow delete: if master()
-        || (signedIn()
-          && resource.data.warehouse is string
-          && ownsWarehouse(resource.data.warehouse));
+      allow write: if master();
     }
 
     match /meta/{id} {
@@ -65,8 +43,8 @@ service cloud.firestore {
     }
 
     match /requests/{id} {
-      allow read: if master() || viewer() || rigSiteUser() || drillingYardUser();
-      allow create: if (master() || viewer() || rigSiteUser() || drillingYardUser())
+      allow read: if master() || viewer();
+      allow create: if (master() || viewer())
         && request.resource.data.status == "pending";
       allow update, delete: if master();
     }
