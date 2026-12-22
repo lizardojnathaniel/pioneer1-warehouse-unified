@@ -211,6 +211,80 @@ input,select,textarea{font-size:16px}
  #reportPanel .report-table{min-width:0!important;width:100%!important}
  #reportPanel .report-table th,#reportPanel .report-table td{font-size:8pt!important;padding:5px!important;color:#000!important}
 }
+
+/* Final phone usability pass: isolate inventory cards from nested report/history tables. */
+@media(max-width:720px){
+ .top{position:sticky;top:0;z-index:30;padding-top:calc(10px + env(safe-area-inset-top,0px));}
+ main{padding-left:10px;padding-right:10px;}
+ .toolbar{gap:7px;}
+ .warehouse{top:calc(58px + env(safe-area-inset-top,0px));box-shadow:0 3px 10px #10243d12;}
+ .warehouse button{min-height:44px;font-size:12px;font-weight:750;}
+ .data-tools{grid-column:1/-1;margin:0;padding:10px;border-radius:12px;}
+ .data-tools-title{margin-bottom:8px;}
+ .data-tools-title strong{font-size:12px;}
+ .data-tools-title span{font-size:10px;}
+ .data-tools-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+ .data-btn{min-height:48px;gap:7px;padding:7px 8px;}
+ .data-btn b{font-size:10px;line-height:1.2;}
+ .data-btn small{font-size:9px;line-height:1.2;}
+ #addItemBtn{grid-column:1/-1;min-height:48px;font-size:14px;}
+ #reportsBtn,#manageTabsBtn{width:100%;min-height:44px;margin:0;font-size:12px;padding:9px 6px;}
+ #subTabs,#sub2Tabs{min-height:38px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
+ .subtab{scroll-snap-align:start;min-height:42px;font-size:12px;}
+ .tablewrap > table{min-width:0!important;width:100%!important;}
+ .tablewrap > table > thead{display:none!important;}
+ .tablewrap > table > tbody{display:grid!important;gap:9px;padding:9px;}
+ .tablewrap > table > tbody > tr{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:10px 11px;}
+ .tablewrap > table > tbody > tr > td{display:flex;align-items:baseline;justify-content:space-between;gap:8px;min-width:0;padding:7px 0;font-size:12px;text-align:right;}
+ .tablewrap > table > tbody > tr > td:first-child{display:block;text-align:left;}
+ /* Keep transaction and report tables as normal horizontally-scrollable tables. */
+ .report-table-wrap table,.detail-history-table{display:table!important;width:max-content!important;min-width:760px!important;border-collapse:collapse!important;}
+ .report-table-wrap thead,.detail-history-table thead{display:table-header-group!important;}
+ .report-table-wrap tbody,.detail-history-table tbody{display:table-row-group!important;padding:0!important;}
+ .report-table-wrap tr,.detail-history-table tr{display:table-row!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+ .report-table-wrap td,.report-table-wrap th,.detail-history-table td,.detail-history-table th{display:table-cell!important;text-align:left!important;white-space:normal;}
+ .report-table-wrap td::before,.detail-history-table td::before{content:none!important;}
+ .report-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+ .report-panel{border-radius:13px;}
+ .report-heading{gap:8px;}
+ .report-heading>div{min-width:0;}
+ .report-heading h2{font-size:16px;line-height:1.25;}
+ .report-heading p{font-size:11px;line-height:1.4;}
+ .report-close{flex:0 0 auto;min-height:42px;}
+ .report-filters{grid-template-columns:1fr 1fr;}
+ .report-filters label{min-width:0;}
+ .report-actions{grid-template-columns:1fr;}
+ .report-actions button{min-height:46px;font-size:12px;}
+ .stats{gap:7px;}
+ .stat{min-height:78px;}
+ .modal.open,.formmodal.open{align-items:flex-end;justify-content:center;}
+ .dialog,.formdialog{max-height:92dvh;border-radius:18px 18px 0 0;}
+ .dialoghead,.formhead{padding:13px 14px;}
+ .dialoghead h2{font-size:16px;line-height:1.25;}
+ .detail-head-actions{gap:6px;}
+ #detailPrint{font-size:11px;padding:8px 9px;min-height:40px;}
+ .dialogbody{padding:14px;}
+ .detailgrid{gap:8px;}
+ .detail{padding:10px;border-radius:9px;min-width:0;}
+ .detail strong{font-size:13px;overflow-wrap:anywhere;}
+ .actionbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ .actionbar button{min-height:46px;padding:9px 7px;font-size:12px;}
+ .formbody{padding:14px;}
+ .field input,.field select,.field textarea{min-height:46px;}
+ .formfooter{grid-template-columns:1fr 1fr;gap:8px;}
+ .formfooter button{min-height:48px;}
+}
+@media(max-width:380px){
+ .brand h1{font-size:14px;}
+ .brand p{font-size:9px;}
+ .status{font-size:10px;}
+ .data-tools-actions{grid-template-columns:1fr 1fr;}
+ .data-btn{padding:6px;}
+ .data-btn b{font-size:9px;}
+ .warehouse button{font-size:10px;padding-left:2px;padding-right:2px;}
+ .detail-head-actions #detailPrint{font-size:10px;padding:7px;}
+}
+
 </style>
 </head>
 <body>
