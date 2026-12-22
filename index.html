@@ -120,6 +120,8 @@ input,select,textarea{font-size:16px}
 .report-panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:0 0 16px;box-shadow:0 3px 12px #1c35550a}.report-heading{display:flex;justify-content:space-between;align-items:center;gap:15px}.report-kicker{font-size:10px;letter-spacing:.12em;font-weight:800;color:#47749c}.report-heading h2{font-size:20px;color:var(--navy);margin:4px 0}.report-heading p{margin:0;color:var(--muted);font-size:12px}.report-close,.report-secondary{border:1px solid #cbd6e3;background:#fff;color:#24415e;border-radius:9px;padding:10px 13px;font-weight:700}.report-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 12px}.report-filters label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:#52667c;font-weight:750}.report-filters input,.report-filters select{width:100%;min-width:0;min-height:42px}.report-filters>input{align-self:end;min-height:42px}.report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:10px 0 14px}.report-stat{padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}.report-stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase}.report-stat strong{display:block;color:var(--navy);font-size:21px;margin-top:3px}.report-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.report-table{min-width:780px;width:100%;border-collapse:collapse}.report-table th{background:#f4f7fa;color:#52667c;font-size:10px;text-transform:uppercase;letter-spacing:.04em;text-align:left;padding:10px}.report-table td{padding:10px;border-bottom:1px solid #edf1f5;font-size:12px;vertical-align:top}.report-table tr:last-child td{border-bottom:0}.report-in{color:#167447;font-weight:750}.report-out{color:#ad3434;font-weight:750}.report-empty{padding:26px;text-align:center;color:var(--muted)}.report-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:14px}
 @media(max-width:720px){.data-tools{display:block;padding:11px}.data-tools-title{margin-bottom:10px}.data-tools-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.data-btn{width:100%;min-width:0;min-height:54px;padding:7px}.data-btn b{font-size:10px}.data-btn small{font-size:9px}.data-icon{width:26px;height:26px;flex:0 0 26px}.report-panel{padding:13px}.report-heading{align-items:flex-start}.report-heading h2{font-size:17px}.report-close{font-size:11px;padding:9px}.report-filters{grid-template-columns:1fr 1fr;gap:8px}.report-filters>input{grid-column:1/-1}.report-summary{gap:6px}.report-stat{padding:9px}.report-stat strong{font-size:18px}.report-stat small{font-size:9px}.report-actions{display:grid;grid-template-columns:1fr 1fr}.report-actions button{font-size:11px;padding:10px 7px}}
 @media print{body *{visibility:hidden!important}#reportPanel,#reportPanel *{visibility:visible!important}#reportPanel{position:absolute!important;inset:0!important;width:100%!important;margin:0!important;padding:10mm!important;border:0!important;box-shadow:none!important}#reportPanel .report-filters,#reportPanel .report-actions,#reportPanel .report-close{display:none!important}.report-table{min-width:0!important;width:100%!important}.report-table th,.report-table td{font-size:8pt!important;padding:5px!important;color:#000!important}.report-heading p{color:#333!important}}
+
+.import-review{position:fixed;inset:0;z-index:50;background:#081a2dcc;display:grid;place-items:center;padding:16px}.import-review[hidden]{display:none}.import-review-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 22px 70px #0005}.import-review-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.import-review-top h2{margin:4px 0;color:var(--navy);font-size:19px}.import-review-top p{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.import-review-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}.import-review-stat{background:#f4f7fa;border:1px solid var(--line);border-radius:10px;padding:12px}.import-review-stat strong{display:block;color:var(--navy);font-size:21px}.import-review-stat span{font-size:10px;color:var(--muted);text-transform:uppercase}.import-review-warnings{font-size:12px;color:#75520e;background:#fff8e8;border-radius:9px;padding:10px;max-height:130px;overflow:auto}.import-review-warnings:empty{display:none}.import-review-note{font-size:11px;color:var(--muted);line-height:1.5}.import-review-actions{display:flex;justify-content:flex-end;margin-top:15px}.import-review-actions button{min-height:44px}@media(max-width:560px){.import-review{padding:10px;align-items:end}.import-review-card{border-radius:16px 16px 0 0;padding:17px 15px calc(17px + env(safe-area-inset-bottom))}.import-review-stats{gap:6px}.import-review-stat{padding:9px}.import-review-stat strong{font-size:18px}}
 </style>
 </head>
 <body>
@@ -137,6 +139,7 @@ input,select,textarea{font-size:16px}
   <div class="stat"><small>Combined units</small><strong id="sTotal">—</strong></div>
  </section>
  <div class="notice" id="yardNotice"><b>Drilling Yard connection not enabled yet.</b> Rig Site data below is live. Drilling Yard stock will be activated only after its separate collection and Firestore permissions are prepared; no existing Rig Site records are being changed.</div>
+ <section class="import-review" id="importReview" hidden aria-live="polite"><div class="import-review-card"><div class="import-review-top"><div><span class="report-kicker">EXCEL IMPORT</span><h2 id="importReviewTitle">Review workbook</h2><p id="importReviewFile"></p></div><button type="button" id="cancelImport" class="report-close">Cancel</button></div><div class="import-review-stats" id="importReviewStats"></div><div class="import-review-warnings" id="importReviewWarnings"></div><p class="import-review-note">This import saves a separate local warehouse copy for Offline View. It does not overwrite the live Firestore inventory.</p><div class="import-review-actions"><button type="button" id="confirmImport" class="primary">Import workbook</button></div></div></section>
  <section class="report-panel" id="reportPanel" hidden>
   <div class="report-heading"><div><span class="report-kicker">WAREHOUSE ANALYTICS</span><h2>Inventory transaction report</h2><p>Review stock movements by date and warehouse, then print or save as PDF.</p></div><button type="button" id="closeReports" class="report-close">Back to inventory</button></div>
   <div class="report-filters"><label>From<input type="date" id="reportFrom"></label><label>To<input type="date" id="reportTo"></label><label>Warehouse<select id="reportWarehouse"><option value="all">All warehouses</option><option value="rig">Rig Site</option><option value="yard">Drilling Yard</option></select></label><label>Movement<select id="reportType"><option value="all">All movements</option><option value="IN">Stock IN</option><option value="OUT">Stock OUT</option></select></label><input type="search" id="reportSearch" placeholder="Search item, part number or person"></div>
@@ -522,6 +525,34 @@ function toggleReports(show){$("reportPanel").hidden=!show;$("tableTitle").paren
 $("reportsBtn").onclick=()=>toggleReports($("reportPanel").hidden);$("closeReports").onclick=()=>toggleReports(false);["reportFrom","reportTo","reportWarehouse","reportType","reportSearch"].forEach(id=>$(id).addEventListener(id==="reportSearch"?"input":"change",renderReport));
 $("reportExport").onclick=()=>{const rows=reportData(),I=[["Date","Warehouse","Item","Part Number","Movement","Quantity","Unit","Person","Remarks","Balance"]];rows.forEach(x=>I.push([x.date,x.warehouse,x.item,x.pn,x.type,x.qty,x.unit,x.person,x.note,x.balance]));if(!rows.length){alert("No report rows to export.");return}const blob=new Blob([makeXlsx([["Transactions",I,[14,18,34,20,15,12,12,22,36,14],"transactions"]])],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),a=document.createElement("a"),url=URL.createObjectURL(blob);a.href=url;a.download="Pioneer-1-Transaction-Report-"+$("reportFrom").value+"-to-"+$("reportTo").value+".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)};
 $("reportPrint").onclick=()=>{renderReport();window.print()};
+
+
+let pendingWorkbookImport=null;
+const originalImportExcelFile=importExcelFile;
+importExcelFile=async function(file,wh){
+ if(!file)return;
+ try{
+  const sheets=await readWorkbook(await file.arrayBuffer()),parsed=parseUnifiedWorkbook(sheets,file.name);
+  pendingWorkbookImport={wh,parsed};
+  $("importReviewTitle").textContent=wh==="rig"?"Rig Site workbook":"Drilling Yard workbook";
+  $("importReviewFile").textContent=file.name;
+  $("importReviewStats").innerHTML='<div class="import-review-stat"><strong>'+parsed.items.length+'</strong><span>Items</span></div><div class="import-review-stat"><strong>'+parsed.txCount+'</strong><span>Transactions</span></div><div class="import-review-stat"><strong>'+parsed.errors.length+'</strong><span>Rows flagged</span></div>';
+  $("importReviewWarnings").innerHTML=parsed.errors.length?parsed.errors.slice(0,12).map(x=>'<div>• '+esc(x)+'</div>').join("")+(parsed.errors.length>12?'<div>…and '+(parsed.errors.length-12)+' more.</div>':""):"No import warnings found.";
+  $("importReview").hidden=false;
+ }catch(e){alert("Excel import failed: "+(e.message||e))}
+};
+function closeImportReview(){$("importReview").hidden=true;pendingWorkbookImport=null}
+$("cancelImport").onclick=closeImportReview;
+$("confirmImport").onclick=()=>{
+ if(!pendingWorkbookImport)return;
+ const {wh,parsed}=pendingWorkbookImport,k=wh==="rig"?ORK:OYK;
+ storeWarehouse(k,parsed.items);
+ if(offlineMode){if(wh==="rig")rigItems=parsed.items;else yardItems=parsed.items;populateCategories();render()}
+ closeImportReview();
+ const msg=(wh==="rig"?"Rig Site":"Drilling Yard")+" workbook imported locally: "+parsed.items.length+" items and "+parsed.txCount+" transactions.";
+ setStatus("Excel import saved on this device","bad");
+ alert(msg+" Open Offline View to inspect the saved warehouse copies.");
+};
 
 </script>
 </body></html>
