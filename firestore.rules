@@ -50,7 +50,15 @@ service cloud.firestore {
         || (signedIn()
           && resource.data.warehouse is string
           && request.resource.data.warehouse == resource.data.warehouse
-          && ownsWarehouse(resource.data.warehouse));
+          && ownsWarehouse(resource.data.warehouse))
+        // Either warehouse may update shared catalog fields on the matching
+        // record in the other warehouse, but not its stock/location/history.
+        || ((rigSiteUser() || drillingYardUser())
+          && resource.data.warehouse in ["rigsite", "drillingyard"]
+          && request.resource.data.warehouse == resource.data.warehouse
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            "name", "pn", "jde", "brand", "unit", "cat", "sub", "sub2", "bc"
+          ]));
 
       allow delete: if master()
         || (signedIn()
