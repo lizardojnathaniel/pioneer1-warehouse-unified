@@ -142,15 +142,15 @@ input,select,textarea{font-size:16px}
 
 #login.login{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;overflow:auto;padding:0;background:#071d38;color:#172b48}
 #login.login[hidden]{display:none!important}
-.unified-login-shell{position:relative;z-index:1;width:100%;min-height:100%;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(390px,.87fr);align-items:stretch}
-.unified-login-shell:after{content:"";position:absolute;z-index:3;pointer-events:none;top:0;bottom:0;left:56.5%;width:100px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 1000' preserveAspectRatio='none'%3E%3Cpath d='M36 0 C36 180 -2 220 36 360 S74 540 36 680 S-2 850 36 1000' fill='none' stroke='%2325a65a' stroke-width='3.5'/%3E%3Cpath d='M50 0 C50 180 12 220 50 360 S88 540 50 680 S12 850 50 1000' fill='none' stroke='%230078bd' stroke-width='3.5'/%3E%3Cpath d='M64 0 C64 180 26 220 64 360 S102 540 64 680 S26 850 64 1000' fill='none' stroke='%23d9272e' stroke-width='3.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
-.unified-login-brand{margin-right:-42px;position:relative;z-index:1}
-.unified-login-card{position:relative;z-index:2}
-.unified-brand-kicker{position:relative;z-index:1;color:#a9c9eb;font-size:13px;font-weight:800;letter-spacing:.24em;margin-bottom:18px}
-.unified-login-brand h1{position:relative;z-index:1;margin:0;color:#fff;font-size:clamp(42px,5.5vw,76px);line-height:1.02;letter-spacing:-.045em;font-weight:850}
-.unified-brand-rule{position:relative;z-index:1;width:82px;height:4px;background:#4aa3f5;margin:26px 0 18px;border-radius:4px}
-.unified-brand-tagline{position:relative;z-index:1;margin:0;color:#e1edfa;font-size:clamp(15px,1.5vw,19px);font-weight:600;line-height:1.65;letter-spacing:.025em}
-.unified-login-card{align-self:center;justify-self:center;width:min(490px,calc(100% - 52px));margin:48px 26px;padding:clamp(26px,3.5vw,44px);display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.98);border:1px solid rgba(255,255,255,.8);border-radius:22px;box-shadow:0 22px 70px rgba(0,0,0,.32)}
+.unified-login-shell{position:relative;isolation:isolate;width:100%;min-height:100%;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(390px,.87fr);align-items:stretch;background:#071d38}
+.unified-login-shell:before{content:"";position:absolute;z-index:-1;inset:0;width:100%;height:100%;background:linear-gradient(90deg,rgba(3,17,38,.58),rgba(3,17,38,.2) 48%,rgba(3,17,38,.4)),url("https://raw.githubusercontent.com/lizardojnathaniel/my-inventory/main/pioneer1-rig-background.jpg?v=20261222") center/cover no-repeat;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 H590 C590 180 530 220 590 360 S650 540 590 680 S530 850 590 1000 H0 Z'/%3E%3C/svg%3E");mask-size:100% 100%;mask-repeat:no-repeat}
+.unified-login-shell:after{content:"";position:absolute;z-index:4;pointer-events:none;inset:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M590 0 C590 180 530 220 590 360 S650 540 590 680 S530 850 590 1000' fill='none' stroke='%2325a65a' stroke-width='4.5'/%3E%3Cpath d='M595 0 C595 180 535 220 595 360 S655 540 595 680 S535 850 595 1000' fill='none' stroke='%230078bd' stroke-width='4.5'/%3E%3Cpath d='M600 0 C600 180 540 220 600 360 S660 540 600 680 S540 850 600 1000' fill='none' stroke='%23d9272e' stroke-width='4.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.unified-login-brand{grid-column:1;grid-row:1;box-sizing:border-box;min-width:0;width:100%;margin:0;padding:clamp(42px,6vw,88px) clamp(30px,6vw,94px) 88px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;color:#fff;background:none!important;position:relative;z-index:1;overflow:visible}
+.unified-brand-kicker{position:relative;z-index:1;color:#b9d8f7;font-size:13px;font-weight:800;letter-spacing:.3em;margin-bottom:15px}
+.unified-login-brand h1{position:relative;z-index:1;max-width:620px;margin:0;color:#fff;font-size:clamp(48px,6.2vw,88px);line-height:.99;letter-spacing:-.055em;font-weight:850;text-shadow:0 4px 24px rgba(0,0,0,.45)}
+.unified-brand-rule{position:relative;z-index:1;width:88px;height:4px;background:#4d9de8;margin:22px 0 0;border-radius:8px;box-shadow:0 0 18px rgba(75,157,232,.65)}
+.unified-brand-tagline{position:relative;z-index:1;max-width:520px;margin:20px 0 0;padding:0;color:#e8f2ff;font-size:clamp(15px,1.5vw,20px);font-weight:650;line-height:1.5;letter-spacing:.12em;text-transform:uppercase}
+.unified-login-card{grid-column:2;grid-row:1;position:relative;z-index:2;align-self:center;justify-self:center;box-sizing:border-box;width:min(490px,calc(100% - 52px));margin:48px 26px;padding:clamp(26px,3.5vw,44px);display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.98);border:1px solid rgba(255,255,255,.8);border-radius:22px;box-shadow:0 22px 70px rgba(0,0,0,.32)}
 .unified-login-heading{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:3px}
 .unified-login-mark{width:48px;height:40px;display:grid;place-items:center;margin-bottom:6px}
 .unified-login-mark svg{width:100%;height:100%;fill:#12365f}
@@ -168,11 +168,23 @@ input,select,textarea{font-size:16px}
 .unified-login-card .error{min-height:0;color:#b4232c;font-size:13px}
 .unified-offline{width:100%;min-height:44px;background:#f7f9fc;border:1px solid #c9d6e5;border-radius:10px;color:#24415f;font-weight:700}
 .unified-login-authorized{text-align:center;color:#77869a;font-size:12px;font-weight:650;margin-top:3px}
-.unified-login-footer{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(24px,5vw,72px) calc(16px + env(safe-area-inset-bottom,0px));color:#fff;font-size:13px;background:linear-gradient(90deg,rgba(4,20,42,.88),rgba(4,20,42,.66));border-top:1px solid rgba(180,211,245,.22)}
+.unified-login-footer{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(24px,5vw,72px) calc(16px + env(safe-area-inset-bottom,0px));color:#fff;font-size:13px;background:linear-gradient(90deg,rgba(4,20,42,.88),rgba(4,20,42,.66));border-top:1px solid rgba(180,211,245,.22)}
 .unified-login-footer span{color:#c9dcf2}.unified-login-footer b{color:#fff;letter-spacing:.14em;margin-left:5px}.unified-login-footer strong{font-weight:650;font-style:italic;color:#e4effb}
-@media(max-width:800px){#login.login{align-items:flex-start}.unified-login-shell{grid-template-columns:1fr;min-height:auto;padding-bottom:88px}.unified-login-brand{min-height:300px;align-items:center;text-align:center;padding:60px 24px 30px}.unified-login-brand h1{font-size:clamp(38px,9vw,58px)}.unified-brand-kicker{margin-bottom:12px}.unified-brand-rule{margin:17px 0 12px}.unified-brand-tagline{font-size:15px}.unified-login-brand{margin-right:0}.unified-login-shell:after{top:300px;bottom:auto;left:0;width:100%;height:58px;transform:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 58' preserveAspectRatio='none'%3E%3Cpath d='M0 23 C180 23 200 1 360 23 S540 45 680 23 S850 1 1000 23' fill='none' stroke='%2325a65a' stroke-width='3.5'/%3E%3Cpath d='M0 29 C180 29 200 7 360 29 S540 51 680 29 S850 7 1000 29' fill='none' stroke='%230078bd' stroke-width='3.5'/%3E%3Cpath d='M0 35 C180 35 200 13 360 35 S540 57 680 35 S850 13 1000 35' fill='none' stroke='%23d9272e' stroke-width='3.5'/%3E%3C/svg%3E")}.unified-login-card{width:min(520px,calc(100% - 28px));margin:0 auto 22px;padding:26px 22px;border-radius:18px}.unified-login-footer{position:relative;left:auto;right:auto;bottom:auto;flex-wrap:wrap;justify-content:center;text-align:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:5px 18px}.unified-login-footer span,.unified-login-footer strong{font-size:11px}}
-@media(max-width:420px){.unified-login-brand{min-height:265px;padding-left:16px;padding-right:16px}.unified-login-card{padding:23px 18px}.unified-login-card input{min-height:50px}}
-
+@media(max-width:800px){
+ #login.login{align-items:flex-start}
+ .unified-login-shell{grid-template-columns:1fr;grid-template-rows:auto auto;min-height:100%;padding-bottom:88px}
+ .unified-login-shell:before{inset:0 0 auto;height:390px;width:100%;mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 390' preserveAspectRatio='none'%3E%3Cpath fill='white' d='M0 0 H1000 V330 C800 330 760 390 600 330 S400 270 250 330 S100 390 0 330 Z'/%3E%3C/svg%3E")}
+ .unified-login-shell:after{inset:0 0 auto;height:390px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 390' preserveAspectRatio='none'%3E%3Cpath d='M0 330 C200 330 240 390 400 330 S600 270 750 330 S900 390 1000 330' fill='none' stroke='%2325a65a' stroke-width='4.5'/%3E%3Cpath d='M0 335 C200 335 240 395 400 335 S600 275 750 335 S900 395 1000 335' fill='none' stroke='%230078bd' stroke-width='4.5'/%3E%3Cpath d='M0 340 C200 340 240 400 400 340 S600 280 750 340 S900 400 1000 340' fill='none' stroke='%23d9272e' stroke-width='4.5'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+ .unified-login-brand{grid-column:1;grid-row:1;min-height:390px;align-items:center;text-align:center;padding:64px 24px 58px}
+ .unified-login-brand h1{font-size:clamp(38px,9vw,58px)}
+ .unified-brand-kicker{margin-bottom:12px}
+ .unified-brand-rule{margin:17px auto 0}
+ .unified-brand-tagline{font-size:12px;letter-spacing:.1em}
+ .unified-login-card{grid-column:1;grid-row:2;width:min(520px,calc(100% - 28px));margin:0 auto 22px;padding:26px 22px;border-radius:18px}
+ .unified-login-footer{position:relative;left:auto;right:auto;bottom:auto;flex-wrap:wrap;justify-content:center;text-align:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:5px 18px}
+ .unified-login-footer span,.unified-login-footer strong{font-size:11px}
+}
+@media(max-width:420px){.unified-login-brand{min-height:360px;padding-left:16px;padding-right:16px}.unified-login-card{padding:23px 18px}.unified-login-card input{min-height:50px}}
 </style>
 </head>
 <body>
