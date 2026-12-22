@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "Pioneer1 Unified Inventory",
+  "short_name": "Pioneer1",
+  "description": "Pioneer1 Warehouse inventory for Rig Site and Drilling Yard.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f2f5f8",
+  "theme_color": "#10243d",
+  "icons": [{"src": "pioneer1-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+}
