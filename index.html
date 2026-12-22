@@ -338,32 +338,45 @@ function activeRigRecord(){return activeItem&&activeItem.rig&&activeItem.rig.len
 function requireEditor(){if(!auth.currentUser){alert("Please sign in first.");return false}return true}
 async function saveRigRecord(item,message){
  if(!requireEditor())return false;
+ const target={...item,warehouse:item.warehouse||signedInWarehouse()};
+ const uid=auth.currentUser?.uid||"unknown";
  try{
-  const target={...item,warehouse:item.warehouse||signedInWarehouse()};
   setStatus("Saving changes…");
   await db.collection("items").doc(String(target.id)).set(target);
-  const local=target.warehouse==="drillingyard"?yardItems:rigItems;
-  const at=local.findIndex(x=>String(x.id)===String(target.id));
-  if(at>=0)local[at]=target;else local.push(target);
-  if(activeItem){
-   const shared={name:target.name,pn:target.pn,jde:target.jde,brand:target.brand,unit:target.unit,cat:target.cat,sub:target.sub,sub2:target.sub2,bc:target.bc};
-   const other=target.warehouse==="drillingyard"?activeItem.rig:activeItem.yard;
-   for(const peer of (other||[])){
-    const patch={};Object.keys(shared).forEach(k=>{if(shared[k]!==undefined&&String(shared[k]??"")!==String(peer[k]??""))patch[k]=shared[k]});
-    if(!Object.keys(patch).length)continue;
+ }catch(e){
+  setStatus(e.code==="permission-denied"?"Save blocked by Firestore permissions":"Save failed · "+(e.code||"error"),"bad");
+  alert(e.code==="permission-denied"?"Firestore denied saving your own "+(target.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" record. No successful save was confirmed. Check the deployed Firestore rules and active account.":"Could not save this change: "+(e.message||e.code));
+  return false;
+ }
+ const local=target.warehouse==="drillingyard"?yardItems:rigItems;
+ const at=local.findIndex(x=>String(x.id)===String(target.id));
+ if(at>=0)local[at]=target;else local.push(target);
+ let syncFailure=null;
+ if(activeItem){
+  const shared={name:target.name,pn:target.pn,jde:target.jde,brand:target.brand,unit:target.unit,cat:target.cat,sub:target.sub,sub2:target.sub2,bc:target.bc};
+  const other=target.warehouse==="drillingyard"?activeItem.rig:activeItem.yard;
+  for(const peer of (other||[])){
+   const patch={};Object.keys(shared).forEach(k=>{if(shared[k]!==undefined&&String(shared[k]??"")!==String(peer[k]??""))patch[k]=shared[k]});
+   if(!Object.keys(patch).length)continue;
+   try{
     await db.collection("items").doc(String(peer.id)).update(patch);
     const peerList=peer.warehouse==="drillingyard"?yardItems:rigItems;
     const pi=peerList.findIndex(x=>String(x.id)===String(peer.id));if(pi>=0)peerList[pi]={...peerList[pi],...patch};
+   }catch(e){
+    syncFailure={error:e,peerId:String(peer.id),peerWarehouse:peer.warehouse||"legacy record"};
+    break;
    }
   }
-  populateCategories();render();
-  setStatus(message||("Changes saved · "+(target.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" synced"),"ok");
-  return true;
- }catch(e){
-  setStatus(e.code==="permission-denied"?"Save blocked by Firestore permissions":"Save failed · "+(e.code||"error"),"bad");
-  alert(e.code==="permission-denied"?"Firestore denied the update to the matching warehouse record. Your own warehouse change may already have saved, but the shared JDE/catalog details did not synchronize. Please report this error so the active account and deployed rules can be checked.":"Could not save this change: "+(e.message||e.code));
-  return false;
  }
+ populateCategories();render();
+ if(syncFailure){
+  const e=syncFailure.error;
+  setStatus("Your warehouse save succeeded · shared catalog sync blocked","bad");
+  alert("Your "+(target.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" transaction/details were saved. However, Firestore blocked the shared catalog update to the matching "+syncFailure.peerWarehouse+" record (record ID: "+syncFailure.peerId+"). Active account UID: "+uid+". Error: "+(e.code||e.message||"unknown")+". The other warehouse may still show the previous JDE/catalog details. Ask the Firebase administrator to publish the latest firestore.rules from the Unified Inventory repository, then retry the catalog edit.");
+  return true;
+ }
+ setStatus(message||("Changes saved · "+(target.warehouse==="drillingyard"?"Drilling Yard":"Rig Site")+" synced"),"ok");
+ return true;
 }
 function closeEditor(){ $("formModal").classList.remove("open");$("formModal").setAttribute("aria-hidden","true");$("editorForm").onsubmit=null}
 function field(label,name,value="",type="text",full=false,placeholder=""){return '<div class="field '+(full?'full':'')+'"><label for="f_'+name+'">'+esc(label)+'</label><input id="f_'+name+'" name="'+name+'" type="'+type+'" value="'+esc(value)+'" placeholder="'+esc(placeholder)+'"></div>'}
