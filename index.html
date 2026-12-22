@@ -330,6 +330,7 @@ function openDetail(g){
 
 
 
+document.addEventListener("click",e=>{const b=e.target.closest("#toggleMoreDetails");if(!b)return;const p=$("moreDetailsPanel");if(!p)return;p.hidden=!p.hidden;b.textContent=p.hidden?"View More Details":"Hide More Details"});
 function makeId(){return (window.crypto&&crypto.randomUUID)?crypto.randomUUID():("u"+Date.now().toString(36)+Math.random().toString(36).slice(2,10))}
 function signedInWarehouse(){const u=auth.currentUser;if(!u)return "rigsite";if(u.uid==="dXRujOQsBpZXCBOIiU4Nf9nTo0G3")return "drillingyard";return "rigsite"}
 function activeWarehouseRecord(){if(!activeItem)return null;const own=signedInWarehouse()==="drillingyard"?activeItem.yard:activeItem.rig;return own&&own.length?own.find(x=>x.warehouse===signedInWarehouse())||own[0]:null}
