@@ -54,8 +54,14 @@ service cloud.firestore {
         // Either warehouse may update shared catalog fields on the matching
         // record in the other warehouse, but not its stock/location/history.
         || ((rigSiteUser() || drillingYardUser())
-          && resource.data.warehouse in ["rigsite", "drillingyard"]
-          && request.resource.data.warehouse == resource.data.warehouse
+          && (
+            (resource.data.warehouse in ["rigsite", "drillingyard"]
+              && request.resource.data.warehouse == resource.data.warehouse)
+            // Older Rig Site records have no warehouse field; preserve that
+            // shape while allowing only shared catalog metadata to synchronize.
+            || (!("warehouse" in resource.data)
+              && !("warehouse" in request.resource.data))
+          )
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             "name", "pn", "jde", "brand", "unit", "cat", "sub", "sub2", "bc"
           ]));
