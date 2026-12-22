@@ -123,6 +123,41 @@ input,select,textarea{font-size:16px}
 
 .import-review{position:fixed;inset:0;z-index:50;background:#081a2dcc;display:grid;place-items:center;padding:16px}.import-review[hidden]{display:none}.import-review-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fff;border-radius:16px;padding:20px;box-shadow:0 22px 70px #0005}.import-review-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.import-review-top h2{margin:4px 0;color:var(--navy);font-size:19px}.import-review-top p{margin:0;color:var(--muted);font-size:12px;overflow-wrap:anywhere}.import-review-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:17px 0}.import-review-stat{background:#f4f7fa;border:1px solid var(--line);border-radius:10px;padding:12px}.import-review-stat strong{display:block;color:var(--navy);font-size:21px}.import-review-stat span{font-size:10px;color:var(--muted);text-transform:uppercase}.import-review-warnings{font-size:12px;color:#75520e;background:#fff8e8;border-radius:9px;padding:10px;max-height:130px;overflow:auto}.import-review-warnings:empty{display:none}.import-review-note{font-size:11px;color:var(--muted);line-height:1.5}.import-review-actions{display:flex;justify-content:flex-end;margin-top:15px}.import-review-actions button{min-height:44px}@media(max-width:560px){.import-review{padding:10px;align-items:end}.import-review-card{border-radius:16px 16px 0 0;padding:17px 15px calc(17px + env(safe-area-inset-bottom))}.import-review-stats{gap:6px}.import-review-stat{padding:9px}.import-review-stat strong{font-size:18px}}
 .catalog-match-list{display:grid;gap:7px;margin-top:8px}.catalog-match-option{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--text);text-align:left;cursor:pointer}.catalog-match-option strong{font-size:14px}.catalog-match-option span,.catalog-match-option small{font-size:12px;color:var(--muted)}.catalog-match-option:hover{border-color:var(--accent)}
+
+/* Original Pioneer login visual language, adapted for Unified Inventory */
+#login.login{position:fixed;inset:0;z-index:80;display:flex;align-items:stretch;justify-content:stretch;overflow:auto;padding:0;background:#071d38;color:#172b48}
+#login.login[hidden]{display:none!important}
+.unified-login-shell{position:relative;z-index:1;width:100%;min-height:100%;display:grid;grid-template-columns:minmax(0,1.13fr) minmax(390px,.87fr);align-items:stretch}
+.unified-login-brand{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:clamp(32px,7vw,100px);color:#fff;background:linear-gradient(135deg,#0b2c52 0%,#123d69 54%,#071d38 100%);position:relative;overflow:hidden}
+.unified-login-brand:before,.unified-login-brand:after{content:"";position:absolute;border:1px solid rgba(176,211,247,.15);border-radius:50%;width:min(54vw,720px);aspect-ratio:1;right:-22%;top:50%;transform:translateY(-50%)}
+.unified-login-brand:after{width:min(42vw,560px);right:-12%;border-color:rgba(176,211,247,.1)}
+.unified-brand-kicker{position:relative;z-index:1;color:#a9c9eb;font-size:13px;font-weight:800;letter-spacing:.24em;margin-bottom:18px}
+.unified-login-brand h1{position:relative;z-index:1;margin:0;color:#fff;font-size:clamp(42px,5.5vw,76px);line-height:1.02;letter-spacing:-.045em;font-weight:850}
+.unified-brand-rule{position:relative;z-index:1;width:82px;height:4px;background:#4aa3f5;margin:26px 0 18px;border-radius:4px}
+.unified-brand-tagline{position:relative;z-index:1;margin:0;color:#e1edfa;font-size:clamp(15px,1.5vw,19px);font-weight:600;line-height:1.65;letter-spacing:.025em}
+.unified-login-card{align-self:center;justify-self:center;width:min(490px,calc(100% - 52px));margin:48px 26px;padding:clamp(26px,3.5vw,44px);display:flex;flex-direction:column;gap:14px;background:rgba(255,255,255,.98);border:1px solid rgba(255,255,255,.8);border-radius:22px;box-shadow:0 22px 70px rgba(0,0,0,.32)}
+.unified-login-heading{display:flex;flex-direction:column;align-items:flex-start;gap:5px;margin-bottom:3px}
+.unified-login-mark{width:48px;height:40px;display:grid;place-items:center;margin-bottom:6px}
+.unified-login-mark svg{width:100%;height:100%;fill:#12365f}
+.unified-login-heading h2{margin:0;color:#102b4e;font-size:clamp(24px,2.3vw,30px);font-weight:800;letter-spacing:-.03em}
+.unified-login-heading p{margin:0;color:#52647b;font-size:14px}
+.unified-login-status{display:flex;align-items:center;gap:9px;padding:10px 12px;margin:2px 0 5px;border-radius:9px;background:#edf4fb;color:#35516f;font-size:12px;font-weight:700}
+.unified-login-status span{width:8px;height:8px;border-radius:50%;background:#20a765;box-shadow:0 0 0 4px rgba(32,167,101,.12)}
+.unified-login-card label{display:block;color:#344a66;font-size:13px;font-weight:750;margin:2px 0 -7px}
+.unified-login-card input{width:100%;min-height:54px;padding:13px 15px;border:1px solid #c7d5e6;border-radius:11px;background:#f8fafd;color:#172b48;font-size:16px}
+.unified-login-card input::placeholder{color:#718198;opacity:1}
+.unified-login-card input:focus{outline:0;border-color:#347fd0;box-shadow:0 0 0 3px rgba(52,127,208,.15)}
+.unified-login-submit{width:100%;min-height:52px;display:flex;justify-content:space-between;align-items:center;padding:12px 17px;background:#102f55;border:1px solid #102f55;border-radius:11px;color:#fff;font-size:16px;font-weight:750;box-shadow:0 5px 14px rgba(16,47,85,.18)}
+.unified-login-submit:hover{background:#194675}
+.unified-login-submit span{font-size:21px}
+.unified-login-card .error{min-height:0;color:#b4232c;font-size:13px}
+.unified-offline{width:100%;min-height:44px;background:#f7f9fc;border:1px solid #c9d6e5;border-radius:10px;color:#24415f;font-weight:700}
+.unified-login-authorized{text-align:center;color:#77869a;font-size:12px;font-weight:650;margin-top:3px}
+.unified-login-footer{position:fixed;z-index:2;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px clamp(24px,5vw,72px) calc(16px + env(safe-area-inset-bottom,0px));color:#fff;font-size:13px;background:linear-gradient(90deg,rgba(4,20,42,.88),rgba(4,20,42,.66));border-top:1px solid rgba(180,211,245,.22)}
+.unified-login-footer span{color:#c9dcf2}.unified-login-footer b{color:#fff;letter-spacing:.14em;margin-left:5px}.unified-login-footer strong{font-weight:650;font-style:italic;color:#e4effb}
+@media(max-width:800px){#login.login{align-items:flex-start}.unified-login-shell{grid-template-columns:1fr;min-height:auto;padding-bottom:88px}.unified-login-brand{min-height:300px;align-items:center;text-align:center;padding:60px 24px 30px}.unified-login-brand h1{font-size:clamp(38px,9vw,58px)}.unified-brand-kicker{margin-bottom:12px}.unified-brand-rule{margin:17px 0 12px}.unified-brand-tagline{font-size:15px}.unified-login-brand:before{width:90vw;right:-30%;top:40%}.unified-login-brand:after{width:70vw;right:-18%;top:40%}.unified-login-card{width:min(520px,calc(100% - 28px));margin:0 auto 22px;padding:26px 22px;border-radius:18px}.unified-login-footer{position:relative;left:auto;right:auto;bottom:auto;flex-wrap:wrap;justify-content:center;text-align:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));gap:5px 18px}.unified-login-footer span,.unified-login-footer strong{font-size:11px}}
+@media(max-width:420px){.unified-login-brand{min-height:265px;padding-left:16px;padding-right:16px}.unified-login-card{padding:23px 18px}.unified-login-card input{min-height:50px}}
+
 </style>
 </head>
 <body>
@@ -153,7 +188,33 @@ input,select,textarea{font-size:16px}
  <div id="empty" class="empty" hidden><b>No matching items</b>Try another search or category.</div></section>
  <div class="foot">Pioneer 1 Warehouse · Together we keep operations moving</div>
 </main>
-<section class="login" id="login"><div class="loginbox"><div class="mark">N</div><h2>Welcome back</h2><p>Sign in with your administrator email or warehouse username.</p><label for="email">Email or username</label><input id="email" type="text" autocomplete="username" placeholder="Email, rigsite, or drillingyard"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button class="primary" id="loginBtn">Sign in</button><div class="error" id="loginError"></div><button type="button" class="btnquiet" id="offlineLoginBtn" style="width:100%;margin-top:10px">Open saved offline view</button></div></section>
+<section class="login" id="login" aria-label="Pioneer1 Unified Inventory sign in">
+ <div class="unified-login-shell">
+  <div class="unified-login-brand">
+   <div class="unified-brand-kicker">PIONEER 1</div>
+   <h1>Pioneer1<br>Unified Inventory</h1>
+   <div class="unified-brand-rule"></div>
+   <p class="unified-brand-tagline">One catalog. Two warehouses.<br>One connected operation.</p>
+  </div>
+  <div class="unified-login-card">
+   <div class="unified-login-heading">
+    <div class="unified-login-mark" aria-hidden="true"><svg viewBox="0 0 250 170"><path d="M72 19H114L181 132H245V167H173L107 78V167H72Z"/><path d="M175 19H211V120H175Z"/></svg></div>
+    <h2>Welcome back</h2>
+    <p>Inventory Management System</p>
+   </div>
+   <div class="unified-login-status"><span></span>Authorized warehouse access</div>
+   <label for="email">Username or Email</label>
+   <input id="email" type="text" autocomplete="username" placeholder="Username or email">
+   <label for="password">Password</label>
+   <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password">
+   <button class="primary unified-login-submit" id="loginBtn">Sign in <span aria-hidden="true">→</span></button>
+   <div class="error" id="loginError" role="alert"></div>
+   <button type="button" class="btnquiet unified-offline" id="offlineLoginBtn">Open saved offline view</button>
+   <div class="unified-login-authorized">ⓘ &nbsp; Authorized Personnel Only</div>
+  </div>
+ </div>
+ <footer class="unified-login-footer"><span>Powered by <b>JNL</b></span><strong>Together, We Keep Operations Moving</strong></footer>
+</section>
 <section class="photo-viewer" id="photoViewer" aria-hidden="true"><button type="button" class="viewer-close" id="viewerClose">×</button><button type="button" class="viewer-nav prev" id="viewerPrev">‹</button><img id="viewerImage" alt="Enlarged item photo"><button type="button" class="viewer-nav next" id="viewerNext">›</button><div class="viewer-count" id="viewerCount"></div></section><section class="modal" id="detailModal"><div class="dialog"><div class="dialoghead"><div><h2 id="detailName">Item details</h2><span class="sub" id="detailCategory"></span></div><button class="close" id="closeDetail" aria-label="Close">×</button></div><div class="dialogbody"><div id="detailPhotos" class="detail-photos"></div><div class="detailgrid" id="detailGrid"></div><div class="breakdown"><h3>Warehouse stock breakdown</h3><div id="detailStock"></div></div><div class="breakdown"><h3>Transaction history</h3><div id="transactionHistory"></div></div><div class="actionbar" id="itemActions"><button type="button" data-action="edit">Edit Details</button><button type="button" data-action="in">Stock IN</button><button type="button" data-action="out">Stock OUT</button><button type="button" class="danger" data-action="delete">Delete Item</button></div><div class="foot">Rig Site item details are shared for reference. Adding it creates a separate Drilling Yard record with its own stock, location and transaction history.</div></div></div></section>
 <section class="formmodal" id="formModal" aria-hidden="true"><div class="formdialog"><div class="formhead"><div><h2 id="formTitle"></h2><p id="formSubtitle"></p></div><button type="button" class="close" id="formClose" aria-label="Close">×</button></div><form id="editorForm"><div class="formbody" id="formBody"></div><div class="formfooter" id="formFooter"></div></form></div></section><script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
@@ -409,7 +470,7 @@ $("warehouse").addEventListener("click",e=>{const b=e.target.closest("button[dat
 const warehouseLoginEmails={rigsite:"rigsite@pioneer1-warehouse.local",drillingyard:"drillingyard@pioneer1-warehouse.local"};
 $("loginBtn").onclick=async()=>{const login=$("email").value.trim(),password=$("password").value;$("loginError").textContent="";if(!login||!password){$("loginError").textContent="Enter your email or username and password.";return}const email=warehouseLoginEmails[login.toLowerCase()]||login;try{await auth.signInWithEmailAndPassword(email,password)}catch(e){$("loginError").textContent=e.code==="auth/invalid-credential"||e.code==="auth/wrong-password"||e.code==="auth/user-not-found"?"Username/email or password is incorrect.":"Sign-in failed: "+e.message}};
 $("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("loginBtn").click()});$("signout").onclick=()=>auth.signOut();
-auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(err=>console.warn("Persistent login unavailable",err)).then(()=>auth.onAuthStateChanged(user=>{if(!user){if(unsubscribe)unsubscribe();if(configUnsubscribe)configUnsubscribe();$("login").hidden=false;$("signout").hidden=true;setStatus("Signed out");return}$("login").hidden=true;$("signout").hidden=false;setStatus("Connecting to shared inventory…");if(configUnsubscribe)configUnsubscribe();configUnsubscribe=db.collection("meta").doc("config").onSnapshot(d=>{const cfg=d.data();if(cfg&&Array.isArray(cfg.cats)&&cfg.cats.length){categoryNames.splice(0,categoryNames.length,...cfg.cats.map(String));if(cfg.subs){manageSubtabs={};Object.entries(cfg.subs).forEach(([k,v])=>{manageSubtabs[k]=(v||[]).filter(x=>!(defaultSubtabs[+k]||[]).includes(x))})}manageSub2=cfg.sub2s||{};populateCategories();render();if(!$("manageTabsPanel").hidden)renderManageTabs()}},()=>{});if(unsubscribe)unsubscribe();unsubscribe=db.collection("items").onSnapshot(snap=>{const records=snap.docs.map(d=>({...d.data(),id:d.id}));rigItems=records.filter(x=>!x.warehouse||x.warehouse==="rigsite");yardItems=records.filter(x=>x.warehouse==="drillingyard");populateCategories();render();setStatus("Connected · Shared inventory","ok")},err=>{setStatus("Firestore access error","bad");$("rows").innerHTML='<tr><td colspan="6" class="empty">Unable to read shared warehouse data. Check that the latest Firestore rules have been published and that this warehouse account is authorized. ('+esc(err.code||err.message)+')</td></tr>'})}));
+auth.setPersistence(firebase.auth.Auth.Persistence.NONE).then(()=>auth.signOut()).catch(err=>console.warn("Could not clear a previous login session",err)).then(()=>auth.onAuthStateChanged(user=>{if(!user){if(unsubscribe)unsubscribe();if(configUnsubscribe)configUnsubscribe();$("login").hidden=false;$("signout").hidden=true;setStatus("Signed out");return}$("login").hidden=true;$("signout").hidden=false;setStatus("Connecting to shared inventory…");if(configUnsubscribe)configUnsubscribe();configUnsubscribe=db.collection("meta").doc("config").onSnapshot(d=>{const cfg=d.data();if(cfg&&Array.isArray(cfg.cats)&&cfg.cats.length){categoryNames.splice(0,categoryNames.length,...cfg.cats.map(String));if(cfg.subs){manageSubtabs={};Object.entries(cfg.subs).forEach(([k,v])=>{manageSubtabs[k]=(v||[]).filter(x=>!(defaultSubtabs[+k]||[]).includes(x))})}manageSub2=cfg.sub2s||{};populateCategories();render();if(!$("manageTabsPanel").hidden)renderManageTabs()}},()=>{});if(unsubscribe)unsubscribe();unsubscribe=db.collection("items").onSnapshot(snap=>{const records=snap.docs.map(d=>({...d.data(),id:d.id}));rigItems=records.filter(x=>!x.warehouse||x.warehouse==="rigsite");yardItems=records.filter(x=>x.warehouse==="drillingyard");populateCategories();render();setStatus("Connected · Shared inventory","ok")},err=>{setStatus("Firestore access error","bad");$("rows").innerHTML='<tr><td colspan="6" class="empty">Unable to read shared warehouse data. Check that the latest Firestore rules have been published and that this warehouse account is authorized. ('+esc(err.code||err.message)+')</td></tr>'})}));
 
 function saveTabConfig(){
  const payload={cats:[...categoryNames],subs:Object.fromEntries(categoryNames.map((_,i)=>[i,[...new Set([...(defaultSubtabs[i]||[]),...(manageSubtabs[i]||[])])]])),sub2s:manageSub2};
