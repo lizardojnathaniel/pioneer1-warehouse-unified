@@ -51,17 +51,17 @@ service cloud.firestore {
           && resource.data.warehouse is string
           && request.resource.data.warehouse == resource.data.warehouse
           && ownsWarehouse(resource.data.warehouse))
+        // Original inventory records predate the warehouse field. Treat those
+        // legacy records as Rig Site-owned and migrate them on their first
+        // successful Rig Site save (including stock transactions).
+        || (rigSiteUser()
+          && !("warehouse" in resource.data)
+          && request.resource.data.warehouse == "rigsite")
         // Either warehouse may update shared catalog fields on the matching
         // record in the other warehouse, but not its stock/location/history.
         || ((rigSiteUser() || drillingYardUser())
-          && (
-            (resource.data.warehouse in ["rigsite", "drillingyard"]
-              && request.resource.data.warehouse == resource.data.warehouse)
-            // Older Rig Site records have no warehouse field; preserve that
-            // shape while allowing only shared catalog metadata to synchronize.
-            || (!("warehouse" in resource.data)
-              && !("warehouse" in request.resource.data))
-          )
+          && resource.data.warehouse in ["rigsite", "drillingyard"]
+          && request.resource.data.warehouse == resource.data.warehouse
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             "name", "pn", "jde", "brand", "unit", "cat", "sub", "sub2", "bc"
           ]));
