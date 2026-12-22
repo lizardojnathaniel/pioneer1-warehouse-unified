@@ -74,7 +74,7 @@ service cloud.firestore {
 
     match /meta/{id} {
       allow read: if master() || viewer() || rigSiteUser() || drillingYardUser();
-      allow write: if master();
+      allow write: if master() || rigSiteUser() || drillingYardUser();
     }
 
     match /requests/{id} {
